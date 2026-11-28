@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Huanguelén Dona Vida: información sobre donación de sangre y CPH, actividades, juegos educativos y recursos oficiales.">
-  <meta name="theme-color" content="#1769c2">
+  <meta name="theme-color" content="#DC010B">
   <title>Huanguelén Dona Vida</title>
   <link rel="icon" href="logo.png" type="image/png">
 
@@ -14,17 +14,30 @@
 /* VARIABLES */
 
 :root {
-  --azul: #1769c2;
-  --azul-claro: #2786d5;
-  --azul-oscuro: #082e5c;
-  --azul-profundo: #103d73;
-  --celeste: #eaf4ff;
-  --celeste-fuerte: #a9dcff;
-  --blanco: #ffffff;
-  --texto: #183650;
-  --gris: #60758a;
-  --borde: #dceafa;
+  /* Identidad visual Huanguelén Dona Vida */
+  --rojo: #DC010B;
+  --naranja: #FC8F10;
+  --durazno: #F9BB64;
+  --gradiente-principal: linear-gradient(135deg, #DC010B 0%, #FC8F10 58%, #F9BB64 100%);
+  --gradiente-secundario: linear-gradient(90deg, #FC8F10 0%, #DC010B 100%);
+  --gradiente-suave: linear-gradient(135deg, #F9BB64 0%, #FC8F10 100%);
+  --fondo: #FFF9F4;
+  --superficie: #FFFFFF;
+  --superficie-suave: #FFF1E5;
+  --texto: #34231F;
+  --gris: #78665F;
+  --borde: #F1D8C8;
+  --blanco: #FFFFFF;
   --verde: #17643a;
+
+  /* Alias para conservar compatibilidad con el CSS original */
+  --Naranja-oscuro: var(--naranja);
+  --azul: var(--rojo);
+  --azul-claro: var(--naranja);
+  --azul-oscuro: var(--rojo);
+  --azul-profundo: #7E1018;
+  --celeste: #FFF1E5;
+  --celeste-fuerte: var(--durazno);
 }
 
 /* CONFIGURACIÓN GENERAL */
@@ -426,7 +439,7 @@ section:not(.inicio) {
 
 .subtitulo {
   display: inline-block;
-  color: var(--azul);
+  color: var(--rojo);
   font-size: 12px;
   font-weight: bold;
   letter-spacing: 2px;
@@ -484,7 +497,7 @@ main section > p {
 .tarjeta a {
   display: inline-block;
   margin-top: 12px;
-  color: var(--azul);
+  color: var(--rojo);
   font-weight: bold;
 }
 
@@ -604,7 +617,7 @@ button:focus-visible {
 .tablero.activo {
   outline: 4px solid var(--azul);
   background: #d6eaff;
-  border-color: var(--azul);
+  border-color: var(--rojo);
 }
 
 .tablero.error {
@@ -709,7 +722,7 @@ button:focus-visible {
 
 .ficha:hover:not(:disabled) {
   background: #e1efff;
-  border-color: var(--azul);
+  border-color: var(--rojo);
   transform: translateY(-2px);
 }
 
@@ -814,7 +827,7 @@ button:focus-visible {
 
 .memo-card:hover:not(:disabled) {
   transform: translateY(-2px);
-  border-color: var(--azul);
+  border-color: var(--rojo);
 }
 
 .memo-card:disabled {
@@ -905,7 +918,7 @@ button:focus-visible {
 
 .respuesta:hover:not(:disabled) {
   background: #e3f1ff;
-  border-color: var(--azul);
+  border-color: var(--rojo);
 }
 
 .respuesta:disabled {
@@ -932,7 +945,7 @@ button:focus-visible {
 
 #puntaje {
   font-size: 20px;
-  color: var(--azul);
+  color: var(--rojo);
   font-weight: bold;
 }
 
@@ -950,7 +963,7 @@ button:focus-visible {
 }
 
 .faq details[open] {
-  border-color: var(--azul);
+  border-color: var(--rojo);
   box-shadow: 0 5px 15px #1231;
 }
 
@@ -1612,7 +1625,7 @@ footer p {
   z-index: 2;
 }
 
-.galeria-flecha:hover:not(:disabled) { background: var(--azul); color: #fff; border-color: var(--azul); }
+.galeria-flecha:hover:not(:disabled) { background: var(--azul); color: #fff; border-color: var(--rojo); }
 .galeria-flecha:disabled { opacity: .35; cursor: default; box-shadow: none; }
 
 .galeria-item {
@@ -1834,6 +1847,193 @@ footer p {
   .flotante-btn { width: 49px; height: 49px; font-size: 22px; }
   .chat-flotante { right: 68px; width: 310px; max-width: calc(100vw - 85px); }
 }
+
+/* =========================================
+   IDENTIDAD VISUAL CÁLIDA - HUANGUELÉN DONA VIDA
+   Personalización visual que conserva las secciones y funciones existentes.
+========================================= */
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+header {
+  background: rgba(255, 249, 244, .96);
+  border-bottom: 1px solid rgba(220, 1, 11, .09);
+  box-shadow: 0 5px 24px rgba(94, 35, 20, .08);
+}
+.logo { color: var(--azul-profundo); }
+.menu-toggle { color: var(--rojo); }
+nav a, .juegos-btn { color: #70232A; }
+nav a:hover, .juegos-btn:hover { color: var(--naranja); }
+
+.juegos-dropdown {
+  background: #fff;
+  border: 1px solid var(--borde);
+  box-shadow: 0 14px 35px rgba(94, 35, 20, .13);
+}
+.juegos-dropdown a { color: #70232A; }
+.juegos-dropdown a:hover { background: var(--superficie-suave); color: var(--rojo); }
+
+.inicio {
+  background:
+    radial-gradient(circle at 82% 35%, rgba(249, 187, 100, .42) 0%, transparent 34%),
+    radial-gradient(circle at 8% 90%, rgba(252, 143, 16, .20) 0%, transparent 30%),
+    linear-gradient(120deg, #721019 0%, #B70D17 48%, #FC8F10 100%);
+}
+.inicio h1 span { color: #FFD9A8; }
+.linea-decorativa { background: var(--durazno); }
+.inicio-dato span { color: #FFD9A8; }
+.etiqueta-inicio {
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.35);
+}
+.btn-inicio.principal {
+  background: #fff;
+  color: #A10D17;
+  box-shadow: 0 8px 22px rgba(48, 0, 0, .16);
+}
+.btn-inicio.principal:hover { background: #FFF1E5; }
+.btn-inicio.secundario {
+  color: #fff;
+  border-color: rgba(255,255,255,.65);
+  background: rgba(255,255,255,.10);
+}
+.btn-inicio.secundario:hover { background: rgba(255,255,255,.2); }
+
+.tarjeta, .juego, .quiz, .faq details,
+.galeria-contenedor, .calendario-contenedor {
+  background: var(--superficie);
+  border-color: var(--borde);
+  box-shadow: 0 9px 28px rgba(94, 35, 20, .07);
+}
+.tarjeta:hover { box-shadow: 0 16px 34px rgba(126, 16, 24, .12); }
+.tarjeta h3, .juego h3, .quiz h3,
+.faq summary, main h2 { color: var(--azul-profundo); }
+.tarjeta p, main section > p, .faq details p { color: var(--gris); }
+.tarjeta a, .subtitulo { color: var(--rojo); }
+
+.aviso {
+  background: #FFF1E5;
+  border-left-color: var(--naranja);
+  color: #70232A;
+}
+.boton {
+  background: var(--gradiente-principal);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(220, 1, 11, .18);
+}
+.boton:hover {
+  background: var(--gradiente-secundario);
+  box-shadow: 0 9px 22px rgba(220, 1, 11, .24);
+}
+.boton-secundario { background: #80514A; }
+.boton-secundario:hover { background: #603A35; }
+
+.estado { background: #FFF1E5; color: #7E1018; }
+.tablero { background: #FFF5EC; border-color: #EABF9D; }
+.tablero.activo {
+  outline-color: var(--naranja);
+  border-color: var(--naranja);
+  background: #FFF0DF;
+}
+.ficha { background: #FFF8F2; border-color: #EBCDB9; }
+.ficha:hover:not(:disabled) { background: #FFF0E2; border-color: var(--naranja); }
+.ficha.seleccionada { outline-color: var(--naranja); background: #FFE8D0; }
+.memo-card { background: #FFF8F2; border-color: #EBCDB9; color: #7E1018; }
+.memo-card:hover:not(:disabled) { border-color: var(--naranja); }
+.respuesta { background: #FFF8F2; border-color: #EBCDB9; color: #70232A; }
+.respuesta:hover:not(:disabled) { background: #FFF0E2; border-color: var(--naranja); }
+.faq details[open] { border-color: var(--naranja); }
+
+footer {
+  background: linear-gradient(120deg, #721019 0%, #B70D17 55%, #FC8F10 100%);
+}
+footer p { color: #FFE7D2; }
+
+.barra-flotante .flotante-btn {
+  border-color: #fff;
+  box-shadow: 0 6px 20px rgba(94, 35, 20, .18);
+}
+.boton-calendario, .boton-chat {
+  background: var(--gradiente-principal);
+  color: #fff;
+}
+.flotante-btn:hover { box-shadow: 0 9px 25px rgba(126, 16, 24, .24); }
+
+.chat-flotante {
+  border-color: var(--borde);
+  box-shadow: 0 16px 48px rgba(94, 35, 20, .20);
+}
+.chat-flotante-header, .modal-galeria-header { background: var(--gradiente-principal); }
+.chat-avatar { color: var(--rojo); }
+.chat-flotante-mensajes { background: #FFFAF6; }
+.burbuja-chat.bot { background: #FFF1E5; color: #542B27; }
+.burbuja-chat.usuario { background: var(--gradiente-secundario); color: #fff; }
+.burbuja-chat.bot a { color: #9B1019; }
+.chat-flotante-preguntas { border-top-color: var(--borde); }
+.chat-flotante-preguntas button {
+  border-color: #EBCDB9;
+  background: #FFF8F2;
+  color: #7E1018;
+}
+.chat-flotante-preguntas button:hover { background: #FFEBD8; }
+#formularioChatFlotante { border-top-color: var(--borde); }
+#entradaChatFlotante { border-color: #EBCDB9; }
+#formularioChatFlotante button { background: var(--gradiente-principal); }
+
+.modal-galeria { background: rgba(65, 13, 17, .68); }
+.galeria-topbar { border-bottom-color: #F4E5DA; }
+.galeria-topbar-icono { background: linear-gradient(135deg, #FFF1E5, #FFE0C2); }
+.galeria-topbar-titulo strong, .galeria-seccion-titulo { color: var(--azul-profundo); }
+.galeria-btn-principal {
+  background: var(--gradiente-principal);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(220, 1, 11, .20);
+}
+.galeria-btn-principal:hover { background: var(--gradiente-secundario); }
+.galeria-flecha:hover:not(:disabled) {
+  background: var(--rojo);
+  color: #fff;
+  border-color: var(--rojo);
+}
+.galeria-item { background: #FFF1E5; }
+.galeria-item .galeria-item-tipo { background: rgba(126,16,24,.78); }
+.galeria-item .galeria-item-overlay {
+  background: linear-gradient(transparent, rgba(65,13,17,.78));
+}
+.calendario-marco { background: #FFFAF6; border-color: var(--borde); }
+.calendario-nota, .galeria-nota { color: var(--gris); }
+.efemeride {
+  background: #FFF1E5;
+  border-left-color: var(--naranja);
+  color: #70232A;
+}
+
+/* Accesibilidad, foco visible y movimiento reducido */
+:focus-visible {
+  outline: 3px solid var(--naranja);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Ajustes finos para pantallas pequeñas */
+@media (max-width: 768px) {
+  nav.menu-principal { border-top: 1px solid var(--borde); }
+  nav.menu-principal > a, nav.menu-principal .juegos-btn {
+    color: #70232A;
+  }
+}
+
 </style>
 </head>
 
@@ -1887,7 +2087,7 @@ footer p {
 
     <div class="linea-decorativa"></div>
 
-    <h2>Donar es dar una oportunidad de vida.</h2>
+    <h2>Conocé para donar.</h2>
 
     <p>
       Cada donación representa una oportunidad para alguien.
@@ -1982,7 +2182,7 @@ footer p {
   <div class="aviso">
     <b>Importante:</b> los requisitos para donar sangre dependen de cada provincia y pueden variar entre una y otra. La información orientativa de esta web corresponde principalmente a la <strong>Provincia de Buenos Aires</strong>. Ante cualquier duda, consultá con el equipo de salud del lugar de donación.
     <br><br>
-    <a href="https://www.google.com/maps/d/viewer?mid=1_zvbbz8uOrTO72ai5gIauPzIMKu2wGet&femb=1&ll=-37.15624584003135%2C-59.91622035&z=6" target="_blank" rel="noopener noreferrer" style="color: var(--azul); font-weight: bold; text-decoration: underline;">Ver mapa de lugares donde donar sangre en Provincia de Buenos Aires ↗</a>
+    <a href="https://www.google.com/maps/d/viewer?mid=1_zvbbz8uOrTO72ai5gIauPzIMKu2wGet&femb=1&ll=-37.15624584003135%2C-59.91622035&z=6" target="_blank" rel="noopener noreferrer" style="color: var(--rojo); font-weight: bold; text-decoration: underline;">Ver mapa de lugares donde donar sangre en Provincia de Buenos Aires ↗</a>
   </div>
 </section>
 
@@ -2346,7 +2546,7 @@ cargarActividades();
   </div>
 
   <div class="chat-flotante-mensajes" id="mensajesFlotantes">
-    <div class="burbuja-chat bot">¡Hola! Soy <strong>Medulín</strong>, el asistente de Huanguelén Dona Vida. Puedo orientarte sobre donación de sangre, registro y donación de CPH (médula ósea), requisitos, edades, ley de donación y fuentes oficiales.<br><br><small>Información orientativa: algunos requisitos corresponden principalmente a la Provincia de Buenos Aires y pueden variar según la jurisdicción. No reemplaza la evaluación del equipo de salud.</small></div>
+    <div class="burbuja-chat bot">¡Hola! Soy <strong>Medulín</strong>, el asistente virtual de Huanguelén Dona Vida. Puedo orientarte sobre donación de sangre, registro y donación de CPH (médula ósea), requisitos, edades, ley de donación y fuentes oficiales.<br><br><small>Información orientativa: algunos requisitos corresponden principalmente a la Provincia de Buenos Aires y pueden variar según la jurisdicción. No reemplaza la evaluación del equipo de salud.</small></div>
   </div>
 
   <div class="chat-flotante-preguntas">
@@ -3270,7 +3470,7 @@ mostrarPregunta();
     const esCPH = t.includes("cph") || t.includes("medula") || t.includes("progenitor") || t.includes("hematopoy") || t.includes("registro de donantes");
 
     if (t.includes("hola") || t.includes("buenas") || t.includes("hello")) {
-      return "¡Hola! Soy Medulín, el asistente de Huanguelén Dona Vida. Puedo orientarte sobre donación de sangre, registro y donación de CPH (médula ósea), requisitos, edades, ley de donación y fuentes oficiales. ¿En qué te ayudo?";
+      return "¡Hola! Soy Medulín, el asistente virtual de Huanguelén Dona Vida. Puedo orientarte sobre donación de sangre, registro y donación de CPH (médula ósea), requisitos, edades, ley de donación y fuentes oficiales. ¿En qué te ayudo?";
     }
     if (t.includes("gracias")) return "¡De nada! Gracias por interesarte en la donación. Informarse también es una forma de ayudar.";
 
