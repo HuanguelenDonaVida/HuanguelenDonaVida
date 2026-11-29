@@ -2270,7 +2270,7 @@ footer p { color: #FFE7D2; }
   <h2>El camino de la donación de CPH</h2>
 
   <p>
-    Colocá las fichas en el orden correcto del recorrido. Las fichas aparecen mezcladas; podés arrastrarlas al tablero o seleccionar una y hacer clic donde corresponda. Después de elegir el método de donación, colocá solo una de las dos opciones.
+    Colocá las fichas en el orden correcto del recorrido. Podés arrastrarlas al tablero o seleccionar una y hacer clic donde corresponda.
   </p>
   <p class="aviso" style="margin-top:12px; margin-bottom:18px;">
     Colocá las fichas en orden sobre el tablero: al soltarlas se quedan pegadas en el lugar donde las pongas. Si intentás colocar una ficha incorrecta o en un lugar ocupado, aparece una <strong>X</strong> y no se queda.
@@ -2567,34 +2567,53 @@ cargarActividades();
 <script>
 
 /* =========================
-   JUEGO INTERACTIVO: RECORRIDO DE DONACIÓN DE CPH
+   JUEGO: CAMINO DE DONACIÓN DE CPH
+   Las fichas solo se pueden colocar en su casillero correspondiente.
 ========================= */
 
 const etapasCPH = [
-  { id: "decidir", archivo: "01_decidir_ser_donante.png", titulo: "Decidir ser donante", descripcion: "Informate sobre la donación de CPH y resolvé tus dudas con fuentes confiables." },
-  { id: "centro", archivo: "02_acercarse_a_un_centro.png", titulo: "Acercarse a un centro", descripcion: "Acercate a un centro habilitado para recibir información e iniciar el proceso." },
-  { id: "hla", archivo: "03_estudio_HLA.png", titulo: "Estudio HLA", descripcion: "Se toma una muestra para estudiar las características HLA y conocer la compatibilidad." },
-  { id: "registro", archivo: "04_ingreso_al_registro.png", titulo: "Ingreso al registro", descripcion: "Tus datos se incorporan al Registro de Donantes de CPH." },
-  { id: "espera", archivo: "05_comienza_la_espera.png", titulo: "Comienza la espera", descripcion: "Tus datos quedan disponibles para búsquedas de compatibilidad." },
-  { id: "datos", archivo: "06_actualizar_datos.png", titulo: "Actualizar datos", descripcion: "Es importante mantener tus datos de contacto actualizados." },
-  { id: "compatibilidad", archivo: "07_posible_compatibilidad.png", titulo: "Posible compatibilidad", descripcion: "Si aparece una posible compatibilidad, el equipo de salud se comunica con vos." },
-  { id: "voluntad", archivo: "08_confirmar_voluntad.png", titulo: "Confirmar voluntad", descripcion: "Se confirma tu voluntad de continuar y se realizan los estudios correspondientes." },
-  { id: "equipo", archivo: "09_equipo_medico.png", titulo: "Equipo médico", descripcion: "El equipo médico evalúa y acompaña todo el proceso." },
-  { id: "metodo", archivo: "10_elegir_metodo.png", titulo: "Elegir método", descripcion: "El equipo de salud explica el procedimiento indicado para la donación." },
-  { id: "periferica", archivo: "11A_sangre_periferica.png", titulo: "Sangre periférica", descripcion: "Una de las formas de donar es mediante la obtención de células de la sangre periférica." },
-  { id: "puncion", archivo: "11B_puncion.png", titulo: "Punción de médula ósea", descripcion: "Otra forma de donar es mediante un procedimiento de punción, realizado por profesionales." },
-  { id: "donadas", archivo: "12_celulas_donadas.png", titulo: "Células donadas", descripcion: "Las células recolectadas se preparan para su utilización." },
-  { id: "viaje", archivo: "13_viaje_de_las_celulas.png", titulo: "Viaje de las células", descripcion: "Las células se trasladan con los cuidados y controles necesarios." },
-  { id: "trasplante", archivo: "14_trasplante.png", titulo: "Trasplante", descripcion: "El paciente recibe el trasplante en un centro especializado." }
+  { id: "decidir", nombre: "Decidir ser donante", archivo: "01_decidir_ser_donante.png", descripcion: "Informate sobre la donación de CPH y resolvé tus dudas con fuentes confiables.", orden: 1 },
+  { id: "centro", nombre: "Acercarse a un centro", archivo: "02_acercarse_a_un_centro.png", descripcion: "Acercate a un centro habilitado para recibir información e iniciar el proceso.", orden: 2 },
+  { id: "hla", nombre: "Estudio HLA", archivo: "03_estudio_HLA.png", descripcion: "Se realiza el estudio HLA para conocer tus características de compatibilidad.", orden: 3 },
+  { id: "registro", nombre: "Ingreso al registro", archivo: "04_ingreso_al_registro.png", descripcion: "Tus datos se incorporan al registro de donantes.", orden: 4 },
+  { id: "espera", nombre: "Comienza la espera", archivo: "05_comienza_la_espera.png", descripcion: "Comienza el período en el que puede aparecer una posible compatibilidad.", orden: 5 },
+  { id: "datos", nombre: "Actualizar datos", archivo: "06_actualizar_datos.png", descripcion: "Mantené tus datos de contacto actualizados para que puedan encontrarte.", orden: 6 },
+  { id: "compatibilidad", nombre: "Posible compatibilidad", archivo: "07_posible_compatibilidad.png", descripcion: "Puede aparecer una posible compatibilidad con una persona que necesita un trasplante.", orden: 7 },
+  { id: "voluntad", nombre: "Confirmar voluntad", archivo: "08_confirmar_voluntad.png", descripcion: "Te contactan para conversar y confirmar si querés continuar con el proceso.", orden: 8 },
+  { id: "equipo", nombre: "Equipo médico", archivo: "09_equipo_medico.png", descripcion: "El equipo médico realiza las evaluaciones y explica los pasos siguientes.", orden: 9 },
+  { id: "metodo", nombre: "Elegir método", archivo: "10_elegir_metodo.png", descripcion: "El equipo de salud explica las alternativas de donación.", orden: 10 },
+  { id: "periferica", nombre: "Sangre periférica", archivo: "11A_sangre_periferica.png", descripcion: "Una de las alternativas es la donación de células por sangre periférica.", orden: 11, rama: true },
+  { id: "puncion", nombre: "Punción", archivo: "11B_puncion.png", descripcion: "Otra alternativa es la donación mediante punción, según indicación médica.", orden: 11, rama: true },
+  { id: "donadas", nombre: "Células donadas", archivo: "12_celulas_donadas.png", descripcion: "Las células donadas se preparan para su traslado.", orden: 12 },
+  { id: "viaje", nombre: "Viaje de las células", archivo: "13_viaje_de_las_celulas.png", descripcion: "Las células viajan con los cuidados necesarios hasta el centro de trasplante.", orden: 13 },
+  { id: "trasplante", nombre: "Trasplante", archivo: "14_trasplante.png", descripcion: "Las células llegan a la persona que recibe el trasplante.", orden: 14 }
 ];
 
-// Hay 14 lugares en el recorrido y 15 fichas: se elige UNA de las dos
-// alternativas de donación (sangre periférica o punción).
-const ordenRecorrido = ["decidir", "centro", "hla", "registro", "espera", "datos", "compatibilidad", "voluntad", "equipo", "metodo", "modalidad", "donadas", "viaje", "trasplante"];
+// Rectángulos de destino en porcentajes del tablero (x1, y1, x2, y2).
+// Están calculados sobre la imagen tablero.png que compartiste.
+const destinosCPH = {
+  decidir:       { x1: 18.2, y1: 29.4, x2: 29.1, y2: 43.8 },
+  centro:        { x1: 30.0, y1: 27.0, x2: 40.4, y2: 40.3 },
+  hla:           { x1: 40.4, y1: 25.8, x2: 51.6, y2: 39.1 },
+  registro:      { x1: 53.0, y1: 24.9, x2: 63.5, y2: 38.6 },
+  espera:        { x1: 68.7, y1: 27.0, x2: 79.1, y2: 39.4 },
+  datos:         { x1: 80.6, y1: 28.8, x2: 89.9, y2: 41.1 },
+  compatibilidad:{ x1: 72.1, y1: 46.7, x2: 85.2, y2: 58.9 },
+  voluntad:      { x1: 56.5, y1: 46.8, x2: 69.4, y2: 59.0 },
+  equipo:        { x1: 40.8, y1: 46.8, x2: 53.4, y2: 58.9 },
+  metodo:        { x1: 11.3, y1: 63.5, x2: 23.2, y2: 79.4 },
+  periferica:    { x1: 28.2, y1: 60.3, x2: 40.5, y2: 71.9 },
+  puncion:       { x1: 28.5, y1: 73.7, x2: 40.7, y2: 85.8 },
+  donadas:       { x1: 46.4, y1: 65.9, x2: 58.2, y2: 81.1 },
+  viaje:         { x1: 62.3, y1: 68.8, x2: 74.0, y2: 82.2 },
+  trasplante:    { x1: 74.9, y1: 67.3, x2: 87.4, y2: 82.2 }
+};
+
+const ordenCPH = ["decidir", "centro", "hla", "registro", "espera", "datos", "compatibilidad", "voluntad", "equipo", "metodo", "modalidad", "donadas", "viaje", "trasplante"];
 const historial = [];
-let fichasMezcladas = [];
 let fichaSeleccionada = null;
 let modoCalibrar = false;
+let fichasMezcladas = [];
 
 const contenedorFichas = document.getElementById("fichas");
 const tablero = document.getElementById("tablero");
@@ -2606,26 +2625,24 @@ const btnReiniciar = document.getElementById("reiniciar");
 const btnDeshacer = document.getElementById("deshacer");
 const btnCalibrar = document.getElementById("calibrar");
 
+function mezclar(array) {
+  const copia = [...array];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
 function etapaPorId(id) { return etapasCPH.find((etapa) => etapa.id === id); }
 function rutaFicha(id) { return `assets/${etapaPorId(id).archivo}`; }
 function estaUsada(id) { return historial.some((item) => item.id === id); }
-function siguientePaso() { return ordenRecorrido[historial.length] ?? null; }
-function mezclarFichas() {
-  const lista = [...etapasCPH];
-  for (let i = lista.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [lista[i], lista[j]] = [lista[j], lista[i]];
-  }
-  return lista;
+function siguientePaso() { return ordenCPH[historial.length] ?? null; }
+function opcionesSiguiente() {
+  const paso = siguientePaso();
+  if (paso === "modalidad") return ["periferica", "puncion"];
+  return paso ? [paso] : [];
 }
-function esFichaCorrecta(id) {
-  const esperado = siguientePaso();
-  if (esperado === "modalidad") return id === "periferica" || id === "puncion";
-  return id === esperado;
-}
-function distancia(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
-function hayFichaCerca(x, y) { return historial.some((item) => distancia({ x, y }, item) < 8); }
-
+function nombreOpciones(ids) { return ids.map((id) => etapaPorId(id).nombre).join(" o "); }
 function actualizarEstado(texto, tipo) {
   contador.textContent = `Fichas colocadas: ${historial.length} de 14`;
   btnDeshacer.disabled = historial.length === 0;
@@ -2636,30 +2653,24 @@ function actualizarEstado(texto, tipo) {
     return;
   }
   if (modoCalibrar) {
-    mensajeTablero.textContent = "Modo calibrar activo: hacé clic en el tablero para consultar las coordenadas.";
-  } else if (historial.length === 0) {
-    mensajeTablero.textContent = "Elegí la primera ficha para comenzar el recorrido.";
-  } else if (historial.length === ordenRecorrido.length) {
-    mensajeTablero.textContent = "¡Excelente! Completaste el recorrido de donación de CPH.";
+    mensajeTablero.textContent = "Modo calibrar activo: hacé clic para consultar coordenadas.";
+  } else if (historial.length === 14) {
+    mensajeTablero.textContent = "¡Excelente! Completaste el camino de la donación de CPH.";
     mensajeTablero.classList.add("exito");
-  } else if (siguientePaso() === "modalidad") {
-    mensajeTablero.textContent = "Ahora elegí UNA de las dos formas de donación: sangre periférica o punción.";
   } else if (fichaSeleccionada) {
-    mensajeTablero.textContent = `${etapaPorId(fichaSeleccionada).titulo} seleccionada. Colocala en el tablero.`;
+    mensajeTablero.textContent = `${etapaPorId(fichaSeleccionada).nombre} seleccionada. Colocala en su casillero.`;
   } else {
-    mensajeTablero.textContent = "Buscá la ficha que continúa el recorrido.";
+    mensajeTablero.textContent = `Siguiente etapa: ${nombreOpciones(opcionesSiguiente())}.`;
   }
 }
-
-function mostrarError(id, x = 50, y = 50, mensaje) {
-  const etapa = etapaPorId(id);
-  actualizarEstado(mensaje || `“${etapa.titulo}” no corresponde en este momento.`, "error");
+function mostrarError(id, x = 50, y = 50, mensaje = "Esa ficha no corresponde a ese casillero. Probá en el espacio indicado.") {
+  actualizarEstado(mensaje, "error");
   tablero.classList.remove("activo");
   tablero.classList.add("error");
   const marca = document.createElement("div");
   marca.className = "marca-error";
-  marca.style.left = Math.min(94, Math.max(6, x)) + "%";
-  marca.style.top = Math.min(94, Math.max(6, y)) + "%";
+  marca.style.left = `${Math.min(94, Math.max(6, x))}%`;
+  marca.style.top = `${Math.min(94, Math.max(6, y))}%`;
   marca.textContent = "✕";
   marca.setAttribute("aria-hidden", "true");
   zonaFichas.appendChild(marca);
@@ -2671,37 +2682,36 @@ function mostrarError(id, x = 50, y = 50, mensaje) {
   }
   setTimeout(() => tablero.classList.remove("error"), 450);
 }
-
 function dibujarFichas() {
   contenedorFichas.innerHTML = "";
-  fichasMezcladas.forEach((etapa) => {
+  fichasMezcladas.forEach((id) => {
+    const etapa = etapaPorId(id);
     const ficha = document.createElement("button");
     ficha.type = "button";
     ficha.className = "ficha";
-    ficha.dataset.id = etapa.id;
-    ficha.title = etapa.titulo;
-    ficha.setAttribute("aria-label", etapa.titulo);
-    const usada = estaUsada(etapa.id);
+    ficha.dataset.id = id;
+    ficha.title = etapa.nombre;
+    ficha.setAttribute("aria-label", etapa.nombre);
+    const usada = estaUsada(id);
     if (usada) ficha.classList.add("usada");
-    if (fichaSeleccionada === etapa.id) ficha.classList.add("seleccionada");
+    if (fichaSeleccionada === id) ficha.classList.add("seleccionada");
     const img = document.createElement("img");
-    img.src = rutaFicha(etapa.id);
-    img.alt = etapa.titulo;
+    img.src = rutaFicha(id);
+    img.alt = etapa.nombre;
     img.draggable = false;
-    img.onerror = () => { img.alt = `No se encontró ${etapa.archivo}`; };
     ficha.appendChild(img);
     ficha.draggable = !usada;
     ficha.disabled = usada;
     ficha.addEventListener("click", () => {
-      if (estaUsada(etapa.id)) return;
-      fichaSeleccionada = fichaSeleccionada === etapa.id ? null : etapa.id;
+      if (estaUsada(id)) return;
+      fichaSeleccionada = fichaSeleccionada === id ? null : id;
       dibujarFichas();
     });
     ficha.addEventListener("dragstart", (evento) => {
-      if (estaUsada(etapa.id)) return;
-      fichaSeleccionada = etapa.id;
+      if (estaUsada(id)) { evento.preventDefault(); return; }
+      fichaSeleccionada = id;
       evento.dataTransfer.effectAllowed = "move";
-      evento.dataTransfer.setData("text/plain", etapa.id);
+      evento.dataTransfer.setData("text/plain", id);
       if (evento.dataTransfer.setDragImage) evento.dataTransfer.setDragImage(img, img.width / 2 || 40, img.height / 2 || 40);
       actualizarEstado();
     });
@@ -2710,54 +2720,25 @@ function dibujarFichas() {
   });
   actualizarEstado();
 }
-
 function dibujarColocadas() {
   zonaFichas.querySelectorAll(".ficha-colocada").forEach((el) => el.remove());
   colocadas.innerHTML = "";
   historial.forEach((item) => {
-    const etapa = etapaPorId(item.id);
     const marca = document.createElement("div");
     marca.className = "ficha-colocada";
-    marca.style.left = item.x + "%";
-    marca.style.top = item.y + "%";
+    marca.style.left = `${item.x}%`;
+    marca.style.top = `${item.y}%`;
     const img = document.createElement("img");
     img.src = rutaFicha(item.id);
-    img.alt = `${etapa.titulo} colocada`;
+    img.alt = `${etapaPorId(item.id).nombre} colocada`;
     marca.appendChild(img);
     zonaFichas.appendChild(marca);
     const etiqueta = document.createElement("span");
     etiqueta.className = "etiqueta";
-    etiqueta.textContent = `✓ ${etapa.titulo}`;
+    etiqueta.textContent = `✓ ${etapaPorId(item.id).nombre}`;
     colocadas.appendChild(etiqueta);
   });
 }
-
-function colocarFicha(id, x = 50, y = 50) {
-  if (!etapaPorId(id) || estaUsada(id)) return;
-  const posX = Math.min(94, Math.max(6, x));
-  const posY = Math.min(94, Math.max(6, y));
-  if (!esFichaCorrecta(id)) {
-    const siguiente = siguientePaso() === "modalidad" ? "una de las dos opciones de método de donación" : etapaPorId(siguientePaso()).titulo;
-    mostrarError(id, posX, posY, `Todavía no corresponde “${etapaPorId(id).titulo}”. Primero colocá: ${siguiente}.`);
-    fichaSeleccionada = null;
-    dibujarFichas();
-    return;
-  }
-  if (hayFichaCerca(posX, posY)) {
-    mostrarError(id, posX, posY, "Ese lugar ya está ocupado. Colocá la ficha en otro lugar.");
-    fichaSeleccionada = null;
-    dibujarFichas();
-    return;
-  }
-  historial.push({ id, x: posX, y: posY });
-  fichaSeleccionada = null;
-  dibujarColocadas();
-  dibujarFichas();
-  const descripcion = etapaPorId(id).descripcion;
-  if (historial.length === ordenRecorrido.length) actualizarEstado(`¡Excelente! Completaste el recorrido. ${descripcion}`, "exito");
-  else actualizarEstado(`${etapaPorId(id).titulo}: ${descripcion}`, "exito");
-}
-
 function obtenerPosicion(evento) {
   const rect = tablero.getBoundingClientRect();
   const clienteX = evento.clientX ?? evento.changedTouches?.[0]?.clientX;
@@ -2765,72 +2746,72 @@ function obtenerPosicion(evento) {
   if (typeof clienteX !== "number" || typeof clienteY !== "number") return { x: 50, y: 50 };
   return { x: ((clienteX - rect.left) / rect.width) * 100, y: ((clienteY - rect.top) / rect.height) * 100 };
 }
+function destinoEn(x, y) {
+  return Object.entries(destinosCPH).find(([, r]) => x >= r.x1 && x <= r.x2 && y >= r.y1 && y <= r.y2)?.[0] ?? null;
+}
+function centroDestino(id) {
+  const r = destinosCPH[id];
+  return { x: (r.x1 + r.x2) / 2, y: (r.y1 + r.y2) / 2 };
+}
+function colocarFicha(id, x, y) {
+  if (!etapaPorId(id) || estaUsada(id)) return;
+  const casillero = destinoEn(x, y);
+  const permitidas = opcionesSiguiente();
+  if (!casillero) {
+    mostrarError(id, x, y, "Tenés que soltar la ficha dentro de uno de los casilleros blancos.");
+    fichaSeleccionada = null; dibujarFichas(); return;
+  }
+  if (!permitidas.includes(id) || casillero !== id) {
+    mostrarError(id, x, y, `No corresponde ahí. Próxima etapa: ${nombreOpciones(permitidas)}; colocá cada ficha en su casillero.`);
+    fichaSeleccionada = null; dibujarFichas(); return;
+  }
+  const destino = centroDestino(id);
+  historial.push({ id, x: destino.x, y: destino.y });
+  fichaSeleccionada = null;
+  dibujarColocadas(); dibujarFichas();
+  const descripcion = etapaPorId(id).descripcion;
+  if (historial.length === 14) actualizarEstado(`¡Excelente! Completaste el recorrido. ${descripcion}`, "exito");
+  else actualizarEstado(`${etapaPorId(id).nombre}: ${descripcion}`, "exito");
+}
 
-tablero.addEventListener("dragover", (evento) => {
-  evento.preventDefault();
-  if (evento.dataTransfer) evento.dataTransfer.dropEffect = "move";
-  tablero.classList.add("activo");
-});
-tablero.addEventListener("dragleave", (evento) => {
-  if (evento.relatedTarget && tablero.contains(evento.relatedTarget)) return;
-  tablero.classList.remove("activo");
-});
+tablero.addEventListener("dragover", (evento) => { evento.preventDefault(); if (evento.dataTransfer) evento.dataTransfer.dropEffect = "move"; tablero.classList.add("activo"); });
+tablero.addEventListener("dragleave", (evento) => { if (evento.relatedTarget && tablero.contains(evento.relatedTarget)) return; tablero.classList.remove("activo"); });
 tablero.addEventListener("drop", (evento) => {
-  evento.preventDefault();
-  tablero.classList.remove("activo");
-  const id = evento.dataTransfer.getData("text/plain");
-  if (!id) return;
-  const pos = obtenerPosicion(evento);
-  colocarFicha(id, pos.x, pos.y);
+  evento.preventDefault(); tablero.classList.remove("activo");
+  const id = evento.dataTransfer.getData("text/plain"); if (!id) return;
+  const pos = obtenerPosicion(evento); colocarFicha(id, pos.x, pos.y);
 });
 tablero.addEventListener("click", (evento) => {
   if (evento.target.closest(".ficha-colocada")) return;
   const pos = obtenerPosicion(evento);
   if (modoCalibrar) {
     const x = pos.x.toFixed(1), y = pos.y.toFixed(1);
-    const marca = document.createElement("div");
-    marca.className = "marca-error";
-    marca.style.left = x + "%";
-    marca.style.top = y + "%";
-    marca.style.background = "rgba(23, 105, 194, 0.92)";
-    marca.textContent = "•";
-    marca.title = `x:${x} y:${y}`;
-    zonaFichas.appendChild(marca);
-    setTimeout(() => marca.remove(), 1200);
-    actualizarEstado(`Coordenadas del punto: x ${x}%, y ${y}%.`);
-    return;
+    const marca = document.createElement("div"); marca.className = "marca-error";
+    marca.style.left = `${x}%`; marca.style.top = `${y}%`; marca.style.background = "rgba(23, 105, 194, 0.92)";
+    marca.textContent = "•"; marca.title = `x:${x} y:${y}`; zonaFichas.appendChild(marca); setTimeout(() => marca.remove(), 1200);
+    actualizarEstado(`Coordenadas: x ${x}%, y ${y}%.`); return;
   }
   if (fichaSeleccionada === null) {
-    actualizarEstado("Primero seleccioná una ficha de las disponibles.", "error");
-    return;
+    actualizarEstado(`Primero seleccioná una ficha. Próxima etapa: ${nombreOpciones(opcionesSiguiente())}.`, "error"); return;
   }
   colocarFicha(fichaSeleccionada, pos.x, pos.y);
 });
-
 btnDeshacer.addEventListener("click", () => {
   if (!historial.length) return;
-  const ultima = historial.pop();
-  fichaSeleccionada = ultima.id;
-  dibujarColocadas();
-  dibujarFichas();
+  const ultima = historial.pop(); fichaSeleccionada = ultima.id;
+  dibujarColocadas(); dibujarFichas();
 });
 btnCalibrar.addEventListener("click", () => {
   modoCalibrar = !modoCalibrar;
   btnCalibrar.textContent = `Modo calibrar: ${modoCalibrar ? "encendido" : "apagado"}`;
-  btnCalibrar.setAttribute("aria-pressed", String(modoCalibrar));
-  actualizarEstado();
+  btnCalibrar.setAttribute("aria-pressed", String(modoCalibrar)); actualizarEstado();
 });
 btnReiniciar.addEventListener("click", () => {
-  historial.length = 0;
-  fichaSeleccionada = null;
-  fichasMezcladas = mezclarFichas();
-  dibujarColocadas();
-  dibujarFichas();
+  historial.length = 0; fichaSeleccionada = null; fichasMezcladas = mezclar(etapasCPH.map((e) => e.id));
+  dibujarColocadas(); dibujarFichas();
 });
-
-fichasMezcladas = mezclarFichas();
-dibujarColocadas();
-dibujarFichas();
+fichasMezcladas = mezclar(etapasCPH.map((e) => e.id));
+dibujarColocadas(); dibujarFichas();
 
 
 /* =========================
