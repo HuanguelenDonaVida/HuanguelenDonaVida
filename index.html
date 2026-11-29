@@ -2034,39 +2034,6 @@ footer p { color: #FFE7D2; }
   }
 }
 
-
-/* =========================================
-   NUEVO JUEGO: RECORRIDO CON IMÁGENES SIN NÚMEROS
-========================================= */
-.juego-intro { margin-bottom: 18px; }
-.juego-progreso { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:18px 0; }
-.juego-progreso-barra { height:10px; background:#f4dfd2; border-radius:20px; overflow:hidden; flex:1; min-width:150px; }
-.juego-progreso-barra span { display:block; height:100%; width:0; background:var(--gradiente-principal); transition:width .25s ease; }
-.camino-etapas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:18px 0 28px; }
-.etapa-slot { min-width:0; min-height:160px; padding:12px; border:2px dashed #e7bda4; border-radius:15px; background:#fffaf6; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; transition:.2s; }
-.etapa-slot .slot-titulo { font-size:13px; font-weight:800; color:var(--azul-profundo); }
-.etapa-slot .slot-ayuda { font-size:12px; color:var(--gris); }
-.etapa-slot .slot-imagen { width:100%; max-width:190px; max-height:125px; object-fit:contain; border-radius:8px; }
-.etapa-slot.ocupado { border-style:solid; border-color:#7eb58d; background:#f2fbf3; }
-.etapa-slot.siguiente { border-color:var(--naranja); box-shadow:0 0 0 3px #fc8f1022; }
-.etapa-slot.arrastrando { background:#fff0df; border-color:var(--naranja); }
-.etapa-slot .slot-check { color:#17643a; font-weight:800; font-size:12px; }
-.fichas { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
-.ficha { position:relative; min-width:0; min-height:145px; padding:9px; flex-direction:column; gap:7px; background:#fff; border:2px solid #f0d4c2; border-radius:13px; cursor:grab; }
-.ficha img { width:100%; max-width:100%; height:105px; object-fit:contain; border-radius:7px; }
-.ficha .ficha-nombre { font-size:12px; line-height:1.25; font-weight:700; color:var(--texto); text-align:center; }
-.ficha:hover:not(:disabled) { background:#fff5ec; border-color:var(--naranja); }
-.ficha.seleccionada { outline:3px solid var(--naranja); background:#fff1e5; }
-.ficha.usada { display:none; }
-.ficha:disabled { cursor:default; }
-.ficha-alternativa { border-color:#a98bd4; }
-.ficha-alternativa .ficha-nombre::after { content:' · elegí una modalidad'; display:block; color:#7651a7; font-weight:600; }
-.juego-acciones { display:flex; gap:10px; flex-wrap:wrap; margin-top:20px; }
-.juego-ayuda { padding:13px 15px; background:#fff5ec; border-left:4px solid var(--naranja); border-radius:8px; margin:12px 0; color:var(--texto); }
-.juego-finalizado { padding:16px; border-radius:12px; background:#effaf1; color:#17643a; font-weight:700; margin-top:15px; }
-@media (max-width:700px) { .camino-etapas { grid-template-columns:repeat(2,minmax(0,1fr)); } .fichas { grid-template-columns:repeat(2,minmax(0,1fr)); } .etapa-slot { min-height:145px; } }
-@media (max-width:390px) { .camino-etapas { grid-template-columns:1fr; } }
-
 </style>
 </head>
 
@@ -2301,34 +2268,42 @@ footer p { color: #FFE7D2; }
 <section id="juego">
   <span class="subtitulo">Actividad interactiva</span>
   <h2>El camino de la donación de CPH</h2>
-  <p class="juego-intro">Ordená las imágenes para reconstruir el recorrido de la donación. Las imágenes aparecen mezcladas y no tienen números: tendrás que reconocer cada etapa.</p>
 
-  <div class="juego-ayuda">
-    <strong>¿Cómo se juega?</strong> Elegí una imagen y después tocá el espacio que corresponde, o arrastrala hasta ese espacio. En la etapa de donación, elegí <strong>una</strong> de las dos modalidades: sangre periférica o médula ósea.
-  </div>
+  <p>
+    Colocá las fichas en el orden correcto del recorrido. Las fichas aparecen mezcladas; podés arrastrarlas al tablero o seleccionar una y hacer clic donde corresponda. Después de elegir el método de donación, colocá solo una de las dos opciones.
+  </p>
+  <p class="aviso" style="margin-top:12px; margin-bottom:18px;">
+    Colocá las fichas en orden sobre el tablero: al soltarlas se quedan pegadas en el lugar donde las pongas. Si intentás colocar una ficha incorrecta o en un lugar ocupado, aparece una <strong>X</strong> y no se queda.
+  </p>
 
   <div class="juego">
     <div class="juego-cabecera">
-      <strong>Armá el recorrido</strong>
-      <span class="estado" id="contador">Etapas completadas: 0 de 14</span>
+      <strong>Tablero interactivo</strong>
+      <span class="estado" id="contador">Fichas colocadas: 0 de 14</span>
     </div>
-    <div class="juego-progreso" aria-label="Progreso del juego">
-      <div class="juego-progreso-barra"><span id="barraProgreso"></span></div>
-      <strong id="porcentajeProgreso">0%</strong>
+
+    <p id="mensajeTablero" class="mensaje-tablero" aria-live="polite">
+      Elegí una ficha para comenzar.
+    </p>
+
+    <div class="tablero" id="tablero">
+      <img src="assets/tablero.png" alt="Tablero de donación de CPH">
+      <div id="zonaFichas" aria-label="Fichas colocadas en el tablero"></div>
     </div>
-    <p id="mensajeTablero" class="mensaje-tablero" aria-live="polite">Buscá la primera imagen del recorrido y colocala en el primer espacio.</p>
 
-    <h3>Recorrido</h3>
-    <div id="caminoEtapas" class="camino-etapas" aria-label="Espacios del recorrido en orden"></div>
-
-    <h3>Imágenes mezcladas</h3>
-    <div class="fichas" id="fichas" aria-label="Imágenes disponibles"></div>
+    <h3>Fichas disponibles</h3>
+    <div class="fichas" id="fichas"></div>
 
     <div class="juego-acciones">
-      <button class="boton" id="deshacer" type="button" disabled>Deshacer última</button>
-      <button class="boton boton-secundario" id="reiniciar" type="button">Mezclar y reiniciar</button>
+      <button class="boton" id="deshacer" type="button">Deshacer última</button>
+      <button class="boton boton-secundario" id="reiniciar" type="button">Reiniciar juego</button>
+      <button class="boton boton-secundario" id="calibrar" type="button" aria-pressed="false" hidden>Modo calibrar: apagado</button>
     </div>
-    <div id="mensajeFinalJuego" class="juego-finalizado" hidden></div>
+
+    <div class="colocadas-wrap">
+      <h3>Progreso</h3>
+      <div class="colocadas" id="colocadas"></div>
+    </div>
   </div>
 </section>
 
@@ -2591,238 +2566,271 @@ cargarActividades();
 
 <script>
 
-/* =========================================
-   JUEGO CPH: IMÁGENES SIN NÚMEROS Y MEZCLADAS
-========================================= */
+/* =========================
+   JUEGO INTERACTIVO: RECORRIDO DE DONACIÓN DE CPH
+========================= */
+
 const etapasCPH = [
-  { id: "decidir", nombre: "Decidir ser donante", archivo: "01_decidir_ser_donante.png", ayuda: "El primer paso es informarse y decidir sumarse." },
-  { id: "centro", nombre: "Acercarse a un centro habilitado", archivo: "02_acercarse_a_un_centro.png", ayuda: "La inscripción se realiza en un centro habilitado." },
-  { id: "hla", nombre: "Estudio de compatibilidad (HLA)", archivo: "03_estudio_HLA.png", ayuda: "Se estudia una muestra para conocer el perfil genético HLA." },
-  { id: "registro", nombre: "Ingreso al Registro", archivo: "04_ingreso_al_registro.png", ayuda: "Los datos se incorporan al Registro de Donantes de CPH." },
-  { id: "espera", nombre: "Comienza la espera", archivo: "05_comienza_la_espera.png", ayuda: "La búsqueda puede llevar tiempo; no siempre aparece una coincidencia." },
-  { id: "datos", nombre: "Mantener los datos actualizados", archivo: "06_actualizar_datos.png", ayuda: "Es importante poder ser localizado si aparece una posible compatibilidad." },
-  { id: "compatibilidad", nombre: "Posible compatibilidad", archivo: "07_posible_compatibilidad.png", ayuda: "El registro detecta una posible coincidencia con un paciente." },
-  { id: "voluntad", nombre: "Confirmar la voluntad de donar", archivo: "08_confirmar_voluntad.png", ayuda: "Se conversa con el donante y se confirma si desea continuar." },
-  { id: "equipo", nombre: "Encuentro con el equipo médico", archivo: "09_equipo_medico.png", ayuda: "El equipo de salud explica el proceso y realiza las evaluaciones." },
-  { id: "metodo", nombre: "Elegir el método de donación", archivo: "10_elegir_metodo.png", ayuda: "La donación puede realizarse por una de dos modalidades." },
-  { id: "periferica", nombre: "Donación por sangre periférica", archivo: "11A_sangre_periferica.png", alternativa: true, ayuda: "Una de las modalidades posibles para donar CPH." },
-  { id: "puncion", nombre: "Donación por médula ósea", archivo: "11B_puncion.png", alternativa: true, ayuda: "La otra modalidad posible para donar CPH." },
-  { id: "donadas", nombre: "Las células fueron donadas", archivo: "12_celulas_donadas.png", ayuda: "Las células recolectadas se preparan para su traslado." },
-  { id: "viaje", nombre: "Viaje de las células", archivo: "13_viaje_de_las_celulas.png", ayuda: "Las células se trasladan al centro donde está el paciente." },
-  { id: "trasplante", nombre: "Trasplante", archivo: "14_trasplante.png", ayuda: "Las células llegan al paciente y se realiza el trasplante." }
+  { id: "decidir", archivo: "01_decidir_ser_donante.png", titulo: "Decidir ser donante", descripcion: "Informate sobre la donación de CPH y resolvé tus dudas con fuentes confiables." },
+  { id: "centro", archivo: "02_acercarse_a_un_centro.png", titulo: "Acercarse a un centro", descripcion: "Acercate a un centro habilitado para recibir información e iniciar el proceso." },
+  { id: "hla", archivo: "03_estudio_HLA.png", titulo: "Estudio HLA", descripcion: "Se toma una muestra para estudiar las características HLA y conocer la compatibilidad." },
+  { id: "registro", archivo: "04_ingreso_al_registro.png", titulo: "Ingreso al registro", descripcion: "Tus datos se incorporan al Registro de Donantes de CPH." },
+  { id: "espera", archivo: "05_comienza_la_espera.png", titulo: "Comienza la espera", descripcion: "Tus datos quedan disponibles para búsquedas de compatibilidad." },
+  { id: "datos", archivo: "06_actualizar_datos.png", titulo: "Actualizar datos", descripcion: "Es importante mantener tus datos de contacto actualizados." },
+  { id: "compatibilidad", archivo: "07_posible_compatibilidad.png", titulo: "Posible compatibilidad", descripcion: "Si aparece una posible compatibilidad, el equipo de salud se comunica con vos." },
+  { id: "voluntad", archivo: "08_confirmar_voluntad.png", titulo: "Confirmar voluntad", descripcion: "Se confirma tu voluntad de continuar y se realizan los estudios correspondientes." },
+  { id: "equipo", archivo: "09_equipo_medico.png", titulo: "Equipo médico", descripcion: "El equipo médico evalúa y acompaña todo el proceso." },
+  { id: "metodo", archivo: "10_elegir_metodo.png", titulo: "Elegir método", descripcion: "El equipo de salud explica el procedimiento indicado para la donación." },
+  { id: "periferica", archivo: "11A_sangre_periferica.png", titulo: "Sangre periférica", descripcion: "Una de las formas de donar es mediante la obtención de células de la sangre periférica." },
+  { id: "puncion", archivo: "11B_puncion.png", titulo: "Punción de médula ósea", descripcion: "Otra forma de donar es mediante un procedimiento de punción, realizado por profesionales." },
+  { id: "donadas", archivo: "12_celulas_donadas.png", titulo: "Células donadas", descripcion: "Las células recolectadas se preparan para su utilización." },
+  { id: "viaje", archivo: "13_viaje_de_las_celulas.png", titulo: "Viaje de las células", descripcion: "Las células se trasladan con los cuidados y controles necesarios." },
+  { id: "trasplante", archivo: "14_trasplante.png", titulo: "Trasplante", descripcion: "El paciente recibe el trasplante en un centro especializado." }
 ];
 
-// Se aceptan las dos alternativas como correctas para la etapa 11, pero el jugador
-// debe elegir solo una. Por eso el recorrido completo tiene 14 espacios.
+// Hay 14 lugares en el recorrido y 15 fichas: se elige UNA de las dos
+// alternativas de donación (sangre periférica o punción).
 const ordenRecorrido = ["decidir", "centro", "hla", "registro", "espera", "datos", "compatibilidad", "voluntad", "equipo", "metodo", "modalidad", "donadas", "viaje", "trasplante"];
-const historialJuego = [];
-let imagenSeleccionada = null;
-let ordenMezclado = [];
+const historial = [];
+let fichasMezcladas = [];
+let fichaSeleccionada = null;
+let modoCalibrar = false;
 
 const contenedorFichas = document.getElementById("fichas");
-const caminoEtapas = document.getElementById("caminoEtapas");
-const contadorJuego = document.getElementById("contador");
+const tablero = document.getElementById("tablero");
+const zonaFichas = document.getElementById("zonaFichas");
+const contador = document.getElementById("contador");
+const colocadas = document.getElementById("colocadas");
 const mensajeTablero = document.getElementById("mensajeTablero");
 const btnReiniciar = document.getElementById("reiniciar");
 const btnDeshacer = document.getElementById("deshacer");
-const barraProgreso = document.getElementById("barraProgreso");
-const porcentajeProgreso = document.getElementById("porcentajeProgreso");
-const mensajeFinalJuego = document.getElementById("mensajeFinalJuego");
+const btnCalibrar = document.getElementById("calibrar");
 
-function rutaEtapa(etapa) {
-  return `assets/${etapa.archivo}`;
-}
-
-function mezclar(array) {
-  const copia = [...array];
-  for (let i = copia.length - 1; i > 0; i--) {
+function etapaPorId(id) { return etapasCPH.find((etapa) => etapa.id === id); }
+function rutaFicha(id) { return `assets/${etapaPorId(id).archivo}`; }
+function estaUsada(id) { return historial.some((item) => item.id === id); }
+function siguientePaso() { return ordenRecorrido[historial.length] ?? null; }
+function mezclarFichas() {
+  const lista = [...etapasCPH];
+  for (let i = lista.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [copia[i], copia[j]] = [copia[j], copia[i]];
+    [lista[i], lista[j]] = [lista[j], lista[i]];
   }
-  return copia;
+  return lista;
 }
-
-function etapaPorId(id) {
-  return etapasCPH.find(etapa => etapa.id === id);
+function esFichaCorrecta(id) {
+  const esperado = siguientePaso();
+  if (esperado === "modalidad") return id === "periferica" || id === "puncion";
+  return id === esperado;
 }
+function distancia(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+function hayFichaCerca(x, y) { return historial.some((item) => distancia({ x, y }, item) < 8); }
 
-function siguienteEspacio() {
-  return ordenRecorrido[historialJuego.length] || null;
-}
-
-function modalidadElegida() {
-  return historialJuego.find(item => item.id === "periferica" || item.id === "puncion") || null;
-}
-
-function actualizarProgreso() {
-  const total = ordenRecorrido.length;
-  const hechos = historialJuego.length;
-  const porcentaje = Math.round((hechos / total) * 100);
-  contadorJuego.textContent = `Etapas completadas: ${hechos} de ${total}`;
-  barraProgreso.style.width = `${porcentaje}%`;
-  porcentajeProgreso.textContent = `${porcentaje}%`;
-  btnDeshacer.disabled = hechos === 0;
-}
-
-function mostrarMensaje(texto, tipo = "") {
-  mensajeTablero.textContent = texto;
+function actualizarEstado(texto, tipo) {
+  contador.textContent = `Fichas colocadas: ${historial.length} de 14`;
+  btnDeshacer.disabled = historial.length === 0;
   mensajeTablero.classList.remove("exito", "error");
-  if (tipo) mensajeTablero.classList.add(tipo);
+  if (texto) {
+    mensajeTablero.textContent = texto;
+    if (tipo) mensajeTablero.classList.add(tipo);
+    return;
+  }
+  if (modoCalibrar) {
+    mensajeTablero.textContent = "Modo calibrar activo: hacé clic en el tablero para consultar las coordenadas.";
+  } else if (historial.length === 0) {
+    mensajeTablero.textContent = "Elegí la primera ficha para comenzar el recorrido.";
+  } else if (historial.length === ordenRecorrido.length) {
+    mensajeTablero.textContent = "¡Excelente! Completaste el recorrido de donación de CPH.";
+    mensajeTablero.classList.add("exito");
+  } else if (siguientePaso() === "modalidad") {
+    mensajeTablero.textContent = "Ahora elegí UNA de las dos formas de donación: sangre periférica o punción.";
+  } else if (fichaSeleccionada) {
+    mensajeTablero.textContent = `${etapaPorId(fichaSeleccionada).titulo} seleccionada. Colocala en el tablero.`;
+  } else {
+    mensajeTablero.textContent = "Buscá la ficha que continúa el recorrido.";
+  }
 }
 
-function crearEspacios() {
-  caminoEtapas.innerHTML = "";
-  ordenRecorrido.forEach((id, indice) => {
-    const slot = document.createElement("button");
-    slot.type = "button";
-    slot.className = "etapa-slot";
-    slot.dataset.espacio = id;
-    slot.setAttribute("aria-label", `Espacio ${indice + 1}: ${id === "modalidad" ? "elegir modalidad de donación" : etapaPorId(id).nombre}`);
-    slot.innerHTML = `<span class="slot-titulo">${id === "modalidad" ? "Modalidad de donación" : etapaPorId(id).nombre}</span><span class="slot-ayuda">${id === "modalidad" ? "Elegí sangre periférica o médula ósea" : "Colocá aquí la imagen correspondiente"}</span>`;
-    slot.addEventListener("click", () => {
-      if (imagenSeleccionada) colocarImagen(imagenSeleccionada, id);
-    });
-    slot.addEventListener("dragover", evento => {
-      evento.preventDefault();
-      slot.classList.add("arrastrando");
-    });
-    slot.addEventListener("dragleave", () => slot.classList.remove("arrastrando"));
-    slot.addEventListener("drop", evento => {
-      evento.preventDefault();
-      slot.classList.remove("arrastrando");
-      const idImagen = evento.dataTransfer.getData("text/plain");
-      if (idImagen) colocarImagen(idImagen, id);
-    });
-    caminoEtapas.appendChild(slot);
-  });
+function mostrarError(id, x = 50, y = 50, mensaje) {
+  const etapa = etapaPorId(id);
+  actualizarEstado(mensaje || `“${etapa.titulo}” no corresponde en este momento.`, "error");
+  tablero.classList.remove("activo");
+  tablero.classList.add("error");
+  const marca = document.createElement("div");
+  marca.className = "marca-error";
+  marca.style.left = Math.min(94, Math.max(6, x)) + "%";
+  marca.style.top = Math.min(94, Math.max(6, y)) + "%";
+  marca.textContent = "✕";
+  marca.setAttribute("aria-hidden", "true");
+  zonaFichas.appendChild(marca);
+  setTimeout(() => marca.remove(), 900);
+  const boton = contenedorFichas.querySelector(`[data-id="${id}"]`);
+  if (boton) {
+    boton.classList.add("ficha-error");
+    setTimeout(() => boton.classList.remove("ficha-error"), 450);
+  }
+  setTimeout(() => tablero.classList.remove("error"), 450);
 }
 
-function dibujarDisponibles() {
+function dibujarFichas() {
   contenedorFichas.innerHTML = "";
-  ordenMezclado.forEach(id => {
-    const etapa = etapaPorId(id);
-    const yaUsada = historialJuego.some(item => item.id === id);
-    if (yaUsada) return;
-
+  fichasMezcladas.forEach((etapa) => {
     const ficha = document.createElement("button");
     ficha.type = "button";
-    ficha.className = `ficha${etapa.alternativa ? " ficha-alternativa" : ""}${imagenSeleccionada === id ? " seleccionada" : ""}`;
-    ficha.dataset.id = id;
-    ficha.draggable = true;
-    ficha.setAttribute("aria-label", etapa.nombre);
-    ficha.title = etapa.nombre;
-
+    ficha.className = "ficha";
+    ficha.dataset.id = etapa.id;
+    ficha.title = etapa.titulo;
+    ficha.setAttribute("aria-label", etapa.titulo);
+    const usada = estaUsada(etapa.id);
+    if (usada) ficha.classList.add("usada");
+    if (fichaSeleccionada === etapa.id) ficha.classList.add("seleccionada");
     const img = document.createElement("img");
-    img.src = rutaEtapa(etapa);
-    img.alt = etapa.nombre;
-    img.loading = "lazy";
+    img.src = rutaFicha(etapa.id);
+    img.alt = etapa.titulo;
     img.draggable = false;
-    img.onerror = () => {
-      img.alt = `No se encontró ${etapa.archivo}. Revisá que esté dentro de la carpeta assets.`;
-      ficha.classList.add("ficha-error");
-      ficha.title = `Falta el archivo: assets/${etapa.archivo}`;
-    };
-    const nombre = document.createElement("span");
-    nombre.className = "ficha-nombre";
-    nombre.textContent = etapa.nombre;
-    ficha.append(img, nombre);
-
+    img.onerror = () => { img.alt = `No se encontró ${etapa.archivo}`; };
+    ficha.appendChild(img);
+    ficha.draggable = !usada;
+    ficha.disabled = usada;
     ficha.addEventListener("click", () => {
-      imagenSeleccionada = imagenSeleccionada === id ? null : id;
-      dibujarDisponibles();
-      if (imagenSeleccionada) mostrarMensaje(`Seleccionaste: ${etapa.nombre}. Ahora tocá el espacio correcto.`);
+      if (estaUsada(etapa.id)) return;
+      fichaSeleccionada = fichaSeleccionada === etapa.id ? null : etapa.id;
+      dibujarFichas();
     });
-    ficha.addEventListener("dragstart", evento => {
-      imagenSeleccionada = id;
+    ficha.addEventListener("dragstart", (evento) => {
+      if (estaUsada(etapa.id)) return;
+      fichaSeleccionada = etapa.id;
       evento.dataTransfer.effectAllowed = "move";
-      evento.dataTransfer.setData("text/plain", id);
+      evento.dataTransfer.setData("text/plain", etapa.id);
+      if (evento.dataTransfer.setDragImage) evento.dataTransfer.setDragImage(img, img.width / 2 || 40, img.height / 2 || 40);
+      actualizarEstado();
     });
+    ficha.addEventListener("dragend", () => tablero.classList.remove("activo"));
     contenedorFichas.appendChild(ficha);
   });
+  actualizarEstado();
 }
 
-function dibujarRecorrido() {
-  const colocadas = new Map(historialJuego.map(item => [item.espacio, item]));
-  caminoEtapas.querySelectorAll(".etapa-slot").forEach(slot => {
-    const idEspacio = slot.dataset.espacio;
-    const item = colocadas.get(idEspacio);
-    slot.classList.toggle("ocupado", Boolean(item));
-    slot.classList.toggle("siguiente", !item && idEspacio === siguienteEspacio());
-    if (item) {
-      const etapa = etapaPorId(item.id);
-      slot.innerHTML = `<span class="slot-titulo">${idEspacio === "modalidad" ? "Modalidad elegida" : etapa.nombre}</span><img class="slot-imagen" src="${rutaEtapa(etapa)}" alt="${etapa.nombre}"><span class="slot-check">✓ Correcto</span>`;
-    } else {
-      const etapa = idEspacio === "modalidad" ? null : etapaPorId(idEspacio);
-      slot.innerHTML = `<span class="slot-titulo">${idEspacio === "modalidad" ? "Modalidad de donación" : etapa.nombre}</span><span class="slot-ayuda">${idEspacio === "modalidad" ? "Elegí una de las dos imágenes de donación" : "Colocá aquí la imagen correspondiente"}</span>`;
-    }
+function dibujarColocadas() {
+  zonaFichas.querySelectorAll(".ficha-colocada").forEach((el) => el.remove());
+  colocadas.innerHTML = "";
+  historial.forEach((item) => {
+    const etapa = etapaPorId(item.id);
+    const marca = document.createElement("div");
+    marca.className = "ficha-colocada";
+    marca.style.left = item.x + "%";
+    marca.style.top = item.y + "%";
+    const img = document.createElement("img");
+    img.src = rutaFicha(item.id);
+    img.alt = `${etapa.titulo} colocada`;
+    marca.appendChild(img);
+    zonaFichas.appendChild(marca);
+    const etiqueta = document.createElement("span");
+    etiqueta.className = "etiqueta";
+    etiqueta.textContent = `✓ ${etapa.titulo}`;
+    colocadas.appendChild(etiqueta);
   });
 }
 
-function colocarImagen(idImagen, idEspacio) {
-  const etapa = etapaPorId(idImagen);
-  if (!etapa || historialJuego.some(item => item.id === idImagen)) return;
-  const esperado = siguienteEspacio();
-  if (idEspacio !== esperado) {
-    mostrarMensaje("Ese no es el espacio que sigue. Buscá la etapa anterior del recorrido.", "error");
+function colocarFicha(id, x = 50, y = 50) {
+  if (!etapaPorId(id) || estaUsada(id)) return;
+  const posX = Math.min(94, Math.max(6, x));
+  const posY = Math.min(94, Math.max(6, y));
+  if (!esFichaCorrecta(id)) {
+    const siguiente = siguientePaso() === "modalidad" ? "una de las dos opciones de método de donación" : etapaPorId(siguientePaso()).titulo;
+    mostrarError(id, posX, posY, `Todavía no corresponde “${etapaPorId(id).titulo}”. Primero colocá: ${siguiente}.`);
+    fichaSeleccionada = null;
+    dibujarFichas();
     return;
   }
-
-  let correcta = false;
-  if (idEspacio === "modalidad") {
-    correcta = etapa.id === "periferica" || etapa.id === "puncion";
-    if (modalidadElegida()) correcta = false;
-  } else {
-    correcta = etapa.id === idEspacio;
-  }
-
-  if (!correcta) {
-    mostrarMensaje("¡Todavía no! Esa imagen corresponde a otra parte del recorrido. Probá nuevamente.", "error");
+  if (hayFichaCerca(posX, posY)) {
+    mostrarError(id, posX, posY, "Ese lugar ya está ocupado. Colocá la ficha en otro lugar.");
+    fichaSeleccionada = null;
+    dibujarFichas();
     return;
   }
+  historial.push({ id, x: posX, y: posY });
+  fichaSeleccionada = null;
+  dibujarColocadas();
+  dibujarFichas();
+  const descripcion = etapaPorId(id).descripcion;
+  if (historial.length === ordenRecorrido.length) actualizarEstado(`¡Excelente! Completaste el recorrido. ${descripcion}`, "exito");
+  else actualizarEstado(`${etapaPorId(id).titulo}: ${descripcion}`, "exito");
+}
 
-  historialJuego.push({ id: idImagen, espacio: idEspacio });
-  imagenSeleccionada = null;
-  dibujarRecorrido();
-  dibujarDisponibles();
-  actualizarProgreso();
+function obtenerPosicion(evento) {
+  const rect = tablero.getBoundingClientRect();
+  const clienteX = evento.clientX ?? evento.changedTouches?.[0]?.clientX;
+  const clienteY = evento.clientY ?? evento.changedTouches?.[0]?.clientY;
+  if (typeof clienteX !== "number" || typeof clienteY !== "number") return { x: 50, y: 50 };
+  return { x: ((clienteX - rect.left) / rect.width) * 100, y: ((clienteY - rect.top) / rect.height) * 100 };
+}
 
-  if (historialJuego.length === ordenRecorrido.length) {
-    mostrarMensaje("¡Excelente! Ordenaste correctamente el camino de la donación de CPH.", "exito");
-    mensajeFinalJuego.hidden = false;
-    mensajeFinalJuego.textContent = "¡Recorrido completado! Informarse, registrarse y acompañar la donación puede dar una oportunidad de vida. ❤️";
-  } else if (siguienteEspacio() === "modalidad") {
-    mostrarMensaje("¡Muy bien! Ahora elegí una de las dos modalidades de donación: sangre periférica o médula ósea.", "exito");
-  } else {
-    mostrarMensaje(`¡Correcto! ${etapa.ayuda}`, "exito");
+tablero.addEventListener("dragover", (evento) => {
+  evento.preventDefault();
+  if (evento.dataTransfer) evento.dataTransfer.dropEffect = "move";
+  tablero.classList.add("activo");
+});
+tablero.addEventListener("dragleave", (evento) => {
+  if (evento.relatedTarget && tablero.contains(evento.relatedTarget)) return;
+  tablero.classList.remove("activo");
+});
+tablero.addEventListener("drop", (evento) => {
+  evento.preventDefault();
+  tablero.classList.remove("activo");
+  const id = evento.dataTransfer.getData("text/plain");
+  if (!id) return;
+  const pos = obtenerPosicion(evento);
+  colocarFicha(id, pos.x, pos.y);
+});
+tablero.addEventListener("click", (evento) => {
+  if (evento.target.closest(".ficha-colocada")) return;
+  const pos = obtenerPosicion(evento);
+  if (modoCalibrar) {
+    const x = pos.x.toFixed(1), y = pos.y.toFixed(1);
+    const marca = document.createElement("div");
+    marca.className = "marca-error";
+    marca.style.left = x + "%";
+    marca.style.top = y + "%";
+    marca.style.background = "rgba(23, 105, 194, 0.92)";
+    marca.textContent = "•";
+    marca.title = `x:${x} y:${y}`;
+    zonaFichas.appendChild(marca);
+    setTimeout(() => marca.remove(), 1200);
+    actualizarEstado(`Coordenadas del punto: x ${x}%, y ${y}%.`);
+    return;
   }
-}
-
-function reiniciarJuego(mezclarDeNuevo = true) {
-  historialJuego.length = 0;
-  imagenSeleccionada = null;
-  if (mezclarDeNuevo) ordenMezclado = mezclar(etapasCPH.map(etapa => etapa.id));
-  mensajeFinalJuego.hidden = true;
-  mensajeFinalJuego.textContent = "";
-  crearEspacios();
-  dibujarRecorrido();
-  dibujarDisponibles();
-  actualizarProgreso();
-  mostrarMensaje("Las imágenes están mezcladas. Encontrá la primera etapa para comenzar.");
-}
-
-btnDeshacer.addEventListener("click", () => {
-  if (!historialJuego.length) return;
-  historialJuego.pop();
-  imagenSeleccionada = null;
-  mensajeFinalJuego.hidden = true;
-  dibujarRecorrido();
-  dibujarDisponibles();
-  actualizarProgreso();
-  mostrarMensaje("Se deshizo la última colocación. Podés volver a intentarlo.");
+  if (fichaSeleccionada === null) {
+    actualizarEstado("Primero seleccioná una ficha de las disponibles.", "error");
+    return;
+  }
+  colocarFicha(fichaSeleccionada, pos.x, pos.y);
 });
 
-btnReiniciar.addEventListener("click", () => reiniciarJuego(true));
-reiniciarJuego(true);
+btnDeshacer.addEventListener("click", () => {
+  if (!historial.length) return;
+  const ultima = historial.pop();
+  fichaSeleccionada = ultima.id;
+  dibujarColocadas();
+  dibujarFichas();
+});
+btnCalibrar.addEventListener("click", () => {
+  modoCalibrar = !modoCalibrar;
+  btnCalibrar.textContent = `Modo calibrar: ${modoCalibrar ? "encendido" : "apagado"}`;
+  btnCalibrar.setAttribute("aria-pressed", String(modoCalibrar));
+  actualizarEstado();
+});
+btnReiniciar.addEventListener("click", () => {
+  historial.length = 0;
+  fichaSeleccionada = null;
+  fichasMezcladas = mezclarFichas();
+  dibujarColocadas();
+  dibujarFichas();
+});
+
+fichasMezcladas = mezclarFichas();
+dibujarColocadas();
+dibujarFichas();
 
 
 /* =========================
