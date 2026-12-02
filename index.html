@@ -2034,72 +2034,6 @@ footer p { color: #FFE7D2; }
   }
 }
 
-
-
-/* =========================================
-   FORMULARIO DE CONTACTO - WHATSAPP
-========================================= */
-#contacto .contacto-panel {
-  display: grid;
-  grid-template-columns: .85fr 1.15fr;
-  gap: 24px;
-  align-items: start;
-  background: linear-gradient(135deg, #fff 0%, #fff5ec 100%);
-  border: 1px solid var(--borde);
-  border-radius: 20px;
-  padding: clamp(18px, 4vw, 32px);
-  box-shadow: 0 10px 30px rgba(94, 35, 20, .08);
-}
-#contacto .contacto-info {
-  padding: 8px;
-}
-#contacto .contacto-info h3 {
-  color: var(--azul-profundo);
-  font-size: 23px;
-  margin: 8px 0 12px;
-}
-#contacto .contacto-info p,
-#contacto .contacto-info li {
-  color: var(--gris);
-  line-height: 1.7;
-}
-#contacto .contacto-info ul { padding-left: 20px; margin-top: 14px; }
-#contacto .contacto-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  background: #fff;
-  padding: 20px;
-  border: 1px solid var(--borde);
-  border-radius: 16px;
-}
-#contacto .campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-#contacto .campo.completo { grid-column: 1 / -1; }
-#contacto .campo label { color: #70232A; font-weight: 700; font-size: 13px; }
-#contacto .campo input,
-#contacto .campo select,
-#contacto .campo textarea {
-  width: 100%; min-height: 44px; border: 1px solid #EBCDB9; border-radius: 10px;
-  padding: 11px 12px; color: var(--texto); background: #FFFCF9; font: inherit;
-}
-#contacto .campo textarea { min-height: 105px; resize: vertical; }
-#contacto .campo input:focus,
-#contacto .campo select:focus,
-#contacto .campo textarea:focus { outline: 3px solid rgba(252,143,16,.2); border-color: var(--naranja); }
-#contacto .archivo-ayuda, #contacto .privacidad-ayuda { color: var(--gris); font-size: 12px; line-height: 1.5; }
-#contacto .consentimiento { display: flex; align-items: flex-start; gap: 9px; color: var(--gris); font-size: 13px; line-height: 1.5; }
-#contacto .consentimiento input { margin-top: 4px; accent-color: var(--rojo); }
-#contacto .contacto-enviar { grid-column: 1 / -1; width: 100%; min-height: 48px; font-size: 15px; }
-#contacto .foto-preview { display: none; max-width: 160px; max-height: 140px; object-fit: cover; border-radius: 10px; border: 1px solid var(--borde); margin-top: 8px; }
-#contacto .estado-contacto { grid-column: 1 / -1; min-height: 20px; color: var(--verde); font-weight: 700; font-size: 13px; }
-@media (max-width: 800px) {
-  #contacto .contacto-panel { grid-template-columns: 1fr; }
-}
-@media (max-width: 560px) {
-  #contacto .contacto-form { grid-template-columns: 1fr; padding: 15px; }
-  #contacto .campo, #contacto .campo.completo { grid-column: 1; }
-}
-
 </style>
 </head>
 
@@ -2132,7 +2066,6 @@ footer p { color: #FFE7D2; }
 
     <a href="#galeria">Galería</a>
     <a href="#calendario-actividades">Actividades</a>
-    <a href="#contacto">Contacto</a>
     <a href="#asistente">Asistente</a>
     <a href="#enlaces">Enlaces</a>
   </nav>
@@ -2582,78 +2515,6 @@ supabase
     }
   });
 </script>
-
-
-<section id="contacto">
-  <span class="subtitulo">Estamos para ayudarte</span>
-  <h2>Contactate con Huanguelén Dona Vida</h2>
-  <p>Completá el formulario y prepararemos tu consulta para que puedas enviarla por WhatsApp.</p>
-
-  <div class="contacto-panel">
-    <div class="contacto-info">
-      <span class="etiqueta-inicio" style="background:#FFF1E5;color:#7E1018;border:1px solid #F1D8C8;letter-spacing:.5px;">❤️ Comunidad Huanguelén</span>
-      <h3>Tu mensaje nos importa</h3>
-      <p>Podés escribirnos para consultar sobre campañas, actividades, información general o cómo colaborar con la iniciativa.</p>
-      <ul>
-        <li>La consulta se abre en WhatsApp para que revises el mensaje antes de enviarlo.</li>
-        <li>La foto es opcional. Si seleccionás una, tendrás que adjuntarla manualmente en WhatsApp.</li>
-        <li>No incluyas DNI, estudios médicos ni información clínica en este formulario.</li>
-      </ul>
-      <div class="aviso"><b>Importante:</b> este formulario es solo para consultas generales. No es una inscripción oficial como donante ni reemplaza la evaluación del equipo de salud.</div>
-    </div>
-
-    <form class="contacto-form" id="formularioContactoWhatsApp">
-      <div class="campo">
-        <label for="contactoNombre">Nombre *</label>
-        <input id="contactoNombre" name="nombre" autocomplete="given-name" maxlength="60" required>
-      </div>
-      <div class="campo">
-        <label for="contactoApellido">Apellido *</label>
-        <input id="contactoApellido" name="apellido" autocomplete="family-name" maxlength="60" required>
-      </div>
-      <div class="campo">
-        <label for="contactoEdad">Edad *</label>
-        <input id="contactoEdad" name="edad" type="number" min="1" max="120" inputmode="numeric" required>
-      </div>
-      <div class="campo">
-        <label for="contactoTelefono">Teléfono de contacto *</label>
-        <input id="contactoTelefono" name="telefono" type="tel" autocomplete="tel" maxlength="30" placeholder="Código de área + número" required>
-      </div>
-      <div class="campo completo">
-        <label for="contactoEmail">Correo electrónico (opcional)</label>
-        <input id="contactoEmail" name="email" type="email" autocomplete="email" maxlength="120" placeholder="tunombre@correo.com">
-      </div>
-      <div class="campo completo">
-        <label for="contactoTema">¿Sobre qué querés consultar? *</label>
-        <select id="contactoTema" name="tema" required>
-          <option value="" disabled selected>Seleccioná un tema</option>
-          <option>Donación de sangre</option>
-          <option>Donación de CPH</option>
-          <option>Campañas y actividades</option>
-          <option>Cómo colaborar</option>
-          <option>Otra consulta</option>
-        </select>
-      </div>
-      <div class="campo completo">
-        <label for="contactoMensaje">Tu mensaje *</label>
-        <textarea id="contactoMensaje" name="mensaje" maxlength="1200" required placeholder="Escribí tu consulta..."></textarea>
-      </div>
-      <div class="campo completo">
-        <label for="contactoFoto">Adjuntar una foto (opcional)</label>
-        <input id="contactoFoto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
-        <span class="archivo-ayuda">La imagen se previsualiza en esta página, pero no se envía automáticamente. Si querés compartirla, adjuntala después desde WhatsApp.</span>
-        <img id="contactoFotoPreview" class="foto-preview" alt="Vista previa de la foto seleccionada">
-      </div>
-      <label class="consentimiento campo completo">
-        <input id="contactoConsentimiento" type="checkbox" required>
-        <span>Confirmo que revisé los datos y acepto abrir WhatsApp para enviar esta consulta. Evitaré incluir información médica privada. *</span>
-      </label>
-      <button class="boton contacto-enviar" type="submit">Enviar consulta por WhatsApp ↗</button>
-      <p class="estado-contacto" id="estadoContacto" role="status" aria-live="polite"></p>
-      <p class="privacidad-ayuda campo completo">Los datos se incorporan al mensaje que vos decidís enviar. Esta página no los guarda en una base de datos.</p>
-    </form>
-  </div>
-</section>
 
 <section id="enlaces">
   <span class="subtitulo">Para seguir informándote</span>
@@ -3825,91 +3686,6 @@ mostrarPregunta();
       menuToggle.setAttribute("aria-label", "Abrir menú");
       cerrarJuegos();
     }
-  });
-})();
-</script>
-
-
-<script>
-/* =========================================
-   FORMULARIO DE CONTACTO A WHATSAPP
-   Configurá el número oficial antes de publicar.
-   Formato internacional: código de país + número, solo dígitos.
-========================================= */
-(() => {
-  const formulario = document.getElementById('formularioContactoWhatsApp');
-  if (!formulario) return;
-
-  // REEMPLAZAR por el número oficial de WhatsApp de la organización.
-  // Ejemplo de formato argentino: 549291XXXXXXXX (sin +, espacios ni guiones).
-  const WHATSAPP_DESTINO = '549XXXXXXXXXX';
-
-  const foto = document.getElementById('contactoFoto');
-  const preview = document.getElementById('contactoFotoPreview');
-  const estado = document.getElementById('estadoContacto');
-  let urlFoto = null;
-
-  foto.addEventListener('change', () => {
-    if (urlFoto) URL.revokeObjectURL(urlFoto);
-    urlFoto = null;
-    preview.removeAttribute('src');
-    preview.style.display = 'none';
-    const archivo = foto.files && foto.files[0];
-    if (!archivo) return;
-    if (!archivo.type.startsWith('image/')) {
-      foto.value = '';
-      estado.textContent = 'Elegí un archivo de imagen válido.';
-      return;
-    }
-    if (archivo.size > 5 * 1024 * 1024) {
-      foto.value = '';
-      estado.textContent = 'La imagen debe pesar menos de 5 MB.';
-      return;
-    }
-    urlFoto = URL.createObjectURL(archivo);
-    preview.src = urlFoto;
-    preview.style.display = 'block';
-    estado.textContent = 'Foto seleccionada. Recordá adjuntarla manualmente en WhatsApp.';
-  });
-
-  formulario.addEventListener('submit', (evento) => {
-    evento.preventDefault();
-    if (!formulario.reportValidity()) return;
-
-    if (!/^\d{10,15}$/.test(WHATSAPP_DESTINO) || WHATSAPP_DESTINO.includes('X')) {
-      estado.textContent = 'Falta configurar el número oficial de WhatsApp en el código del sitio.';
-      return;
-    }
-
-    const datos = new FormData(formulario);
-    const nombre = String(datos.get('nombre') || '').trim();
-    const apellido = String(datos.get('apellido') || '').trim();
-    const edad = String(datos.get('edad') || '').trim();
-    const telefono = String(datos.get('telefono') || '').trim();
-    const email = String(datos.get('email') || '').trim();
-    const tema = String(datos.get('tema') || '').trim();
-    const mensaje = String(datos.get('mensaje') || '').trim();
-    const archivo = foto.files && foto.files[0];
-
-    const lineas = [
-      'Hola, Huanguelén Dona Vida. Quiero realizar una consulta.',
-      '',
-      `Nombre: ${nombre} ${apellido}`,
-      `Edad: ${edad}`,
-      `Teléfono: ${telefono}`,
-      email ? `Correo: ${email}` : null,
-      `Tema: ${tema}`,
-      '',
-      `Mensaje: ${mensaje}`,
-      archivo ? `Foto seleccionada: ${archivo.name} (debo adjuntarla manualmente en WhatsApp).` : null
-    ].filter((linea) => linea !== null);
-
-    const url = `https://wa.me/${WHATSAPP_DESTINO}?text=${encodeURIComponent(lineas.join('\n'))}`;
-    const ventana = window.open(url, '_blank', 'noopener,noreferrer');
-    if (!ventana) window.location.href = url;
-    estado.textContent = archivo
-      ? 'Se abrió WhatsApp con el mensaje. Adjuntá la foto manualmente antes de enviarlo.'
-      : 'Se abrió WhatsApp con el mensaje preparado. Revisalo antes de enviarlo.';
   });
 })();
 </script>
