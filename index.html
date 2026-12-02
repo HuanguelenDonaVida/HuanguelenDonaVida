@@ -2424,54 +2424,79 @@ footer p { color: #FFE7D2; }
   }
 </style>
 
-<script>
-async function cargarActividades() {
-  const contenedor = document.getElementById("lista-actividades");
+<script type="module">
+import { supabase } from './supabase-config.js';
 
-  try {
-    const respuesta = await fetch("/api/actividades");
+const contenedorActividades = document.getElementById('lista-actividades');
 
-    if (!respuesta.ok) {
-      throw new Error("No se pudieron cargar las actividades.");
-    }
+function renderizarActividades(actividades) {
+  contenedorActividades.replaceChildren();
 
-    const actividades = await respuesta.json();
-    contenedor.replaceChildren();
-
-    if (actividades.length === 0) {
-      const mensaje = document.createElement("p");
-      mensaje.textContent = "Todavía no hay actividades publicadas.";
-      contenedor.appendChild(mensaje);
-      return;
-    }
-
-    actividades.forEach(actividad => {
-      const tarjeta = document.createElement("article");
-      tarjeta.className = "actividad-publica";
-
-      const titulo = document.createElement("h3");
-      titulo.textContent = actividad.titulo;
-
-      const descripcion = document.createElement("p");
-      descripcion.textContent = actividad.descripcion || "Más información próximamente.";
-
-      const fecha = document.createElement("p");
-      const [anio, mes, dia] = actividad.fecha.split("-");
-      fecha.textContent = `📅 ${dia}/${mes}/${anio}`;
-
-      const hora = document.createElement("p");
-      hora.textContent = `🕒 ${actividad.hora}`;
-
-      tarjeta.append(titulo, descripcion, fecha, hora);
-      contenedor.appendChild(tarjeta);
-    });
-
-  } catch (error) {
-    contenedor.textContent = "No se pudieron cargar las actividades en este momento.";
+  if (!actividades || actividades.length === 0) {
+    const mensaje = document.createElement('p');
+    mensaje.textContent = 'Todavía no hay actividades publicadas.';
+    contenedorActividades.appendChild(mensaje);
+    return;
   }
+
+  actividades.forEach((actividad) => {
+    const tarjeta = document.createElement('article');
+    tarjeta.className = 'actividad-publica';
+
+    const titulo = document.createElement('h3');
+    titulo.textContent = actividad.titulo || 'Actividad';
+
+    const descripcion = document.createElement('p');
+    descripcion.textContent = actividad.descripcion || 'Más información próximamente.';
+
+    const fecha = document.createElement('p');
+    if (actividad.fecha) {
+      const [anio, mes, dia] = actividad.fecha.split('-');
+      fecha.textContent = `📅 ${dia}/${mes}/${anio}`;
+    }
+
+    const hora = document.createElement('p');
+    hora.textContent = `🕒 ${(actividad.hora || '').slice(0, 5)}`;
+
+    tarjeta.append(titulo, descripcion, fecha, hora);
+    contenedorActividades.appendChild(tarjeta);
+  });
 }
 
+async function cargarActividades() {
+  contenedorActividades.textContent = 'Cargando actividades...';
+
+  const { data, error } = await supabase
+    .from('actividades')
+    .select('*')
+    .order('fecha', { ascending: true })
+    .order('hora', { ascending: true });
+
+  if (error) {
+    console.error('Error al cargar actividades:', error);
+    contenedorActividades.textContent = 'No se pudieron cargar las actividades en este momento.';
+    return;
+  }
+
+  renderizarActividades(data);
+}
+
+// Primera carga al abrir el sitio.
 cargarActividades();
+
+// Actualiza el calendario cuando se agrega, edita o elimina una actividad.
+supabase
+  .channel('actividades-publicas-index')
+  .on(
+    'postgres_changes',
+    { event: '*', schema: 'public', table: 'actividades' },
+    () => cargarActividades()
+  )
+  .subscribe((status) => {
+    if (status === 'CHANNEL_ERROR') {
+      console.warn('No se pudo activar la actualización en tiempo real. La carga inicial sigue funcionando.');
+    }
+  });
 </script>
 
 <section id="enlaces">
