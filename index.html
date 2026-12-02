@@ -2463,6 +2463,15 @@ function renderizarActividades(actividades) {
   });
 }
 
+// Devuelve la fecha de hoy en formato YYYY-MM-DD usando la hora local.
+function obtenerFechaLocal() {
+  const ahora = new Date();
+  const anio = ahora.getFullYear();
+  const mes = String(ahora.getMonth() + 1).padStart(2, '0');
+  const dia = String(ahora.getDate()).padStart(2, '0');
+  return `${anio}-${mes}-${dia}`;
+}
+
 async function cargarActividades() {
   contenedorActividades.textContent = 'Cargando actividades...';
 
@@ -2478,7 +2487,15 @@ async function cargarActividades() {
     return;
   }
 
-  renderizarActividades(data);
+  // Mostrar solamente actividades de hoy o de fechas futuras.
+  // Las actividades anteriores dejan de aparecer en la web pública,
+  // pero permanecen en Supabase y en el panel de administración.
+  const hoy = obtenerFechaLocal();
+  const actividadesVigentes = (data || []).filter(
+    actividad => actividad.fecha && actividad.fecha >= hoy
+  );
+
+  renderizarActividades(actividadesVigentes);
 }
 
 // Primera carga al abrir el sitio.
