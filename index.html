@@ -2391,36 +2391,73 @@ footer p { color: #FFE7D2; }
   </div>
 </section>
 
-<section id="calendario-actividades">
-  <h2>Próximas actividades</h2>
-  <p>Conocé las próximas actividades de Huanguelén Dona Vida.</p>
+<section id="calendario-actividades" class="seccion-calendario">
+  <span class="subtitulo">Agenda de la comunidad</span>
+  <h2>Calendario de actividades</h2>
+  <p>Las fechas que se cargan desde el panel de administración aparecen automáticamente acá.</p>
 
-  <div id="lista-actividades">
+  <div class="calendario-panel">
+    <div class="calendario-cabecera">
+      <button type="button" id="mesAnterior" class="cal-nav" aria-label="Mes anterior">‹</button>
+      <h3 id="mesAnioCalendario" aria-live="polite">Cargando...</h3>
+      <button type="button" id="mesSiguiente" class="cal-nav" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="calendario-dias-semana" aria-hidden="true">
+      <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+    </div>
+    <div id="cuadriculaCalendario" class="calendario-grid" aria-label="Días del mes"></div>
+    <div class="calendario-leyenda"><span class="punto-leyenda"></span> Día con actividades</div>
+  </div>
+
+  <div id="detalleDiaCalendario" class="detalle-dia-calendario" aria-live="polite">
+    <h3>Seleccioná una fecha</h3>
+    <p>Al elegir un día vas a poder ver las actividades programadas.</p>
+  </div>
+
+  <h3 class="titulo-proximas">Próximas actividades</h3>
+  <div id="lista-actividades" class="lista-actividades">
     <p>Cargando actividades...</p>
   </div>
 </section>
 
 <style>
-  #calendario-actividades {
-    padding: 35px 20px;
-  }
-
-  #lista-actividades {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 16px;
-  }
-
-  .actividad-publica {
-    padding: 20px;
-    border-radius: 14px;
-    background: #f1f7ff;
-    border-left: 4px solid #1769c2;
-  }
-
-  .actividad-publica h3 {
-    margin-top: 0;
-    color: #1769c2;
+  .seccion-calendario { padding: 45px 20px; max-width: 1100px; margin: 0 auto; }
+  .seccion-calendario > h2 { margin-bottom: 8px; }
+  .calendario-panel { max-width: 760px; margin: 26px auto; padding: 22px; border-radius: 20px; background: #fff; border: 1px solid #f0dfe1; box-shadow: 0 12px 35px rgba(92, 34, 43, .08); }
+  .calendario-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+  .calendario-cabecera h3 { margin: 0; text-align: center; color: #70232A; text-transform: capitalize; font-size: 1.25rem; }
+  .cal-nav { width: 42px; height: 42px; border: 0; border-radius: 12px; background: #f8e9eb; color: #70232A; font-size: 1.8rem; cursor: pointer; line-height: 1; }
+  .cal-nav:hover { background: #efd3d7; }
+  .calendario-dias-semana, .calendario-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+  .calendario-dias-semana { margin-bottom: 8px; text-align: center; color: #8b6870; font-size: .82rem; font-weight: 700; }
+  .calendario-grid { grid-auto-rows: minmax(66px, auto); }
+  .dia-calendario { position: relative; border: 1px solid #f0e7e8; border-radius: 12px; background: #fff; color: #49383b; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; padding: 10px 3px 7px; font: inherit; }
+  .dia-calendario:hover { border-color: #bd7c86; background: #fff8f9; }
+  .dia-calendario.otro-mes { opacity: .35; }
+  .dia-calendario.hoy { outline: 2px solid #d6a1a8; outline-offset: -2px; }
+  .dia-calendario.seleccionado { background: #70232A; color: white; border-color: #70232A; }
+  .dia-calendario.tiene-actividad:not(.seleccionado) { background: #fff0f2; border-color: #e5b8bf; font-weight: 700; }
+  .dia-calendario .numero-dia { font-size: .98rem; }
+  .dia-calendario .marca-actividad { width: 7px; height: 7px; border-radius: 50%; background: #b64255; }
+  .dia-calendario.seleccionado .marca-actividad { background: #fff; }
+  .calendario-leyenda { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: #80656a; font-size: .85rem; }
+  .punto-leyenda { width: 9px; height: 9px; border-radius: 50%; background: #b64255; }
+  .detalle-dia-calendario { max-width: 760px; margin: 0 auto 30px; padding: 18px 20px; border-radius: 16px; background: #fff7f8; border-left: 4px solid #a63d4c; }
+  .detalle-dia-calendario h3 { margin: 0 0 12px; color: #70232A; }
+  .actividad-calendario { padding: 12px 0; border-top: 1px solid #efdadd; }
+  .actividad-calendario:first-of-type { border-top: 0; }
+  .actividad-calendario strong { display: block; color: #70232A; margin-bottom: 4px; }
+  .actividad-calendario p { margin: 4px 0; }
+  .titulo-proximas { margin-top: 35px; color: #70232A; }
+  .lista-actividades { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .actividad-publica { padding: 20px; border-radius: 14px; background: #fff7f8; border-left: 4px solid #a63d4c; }
+  .actividad-publica h3 { margin-top: 0; color: #70232A; }
+  @media (max-width: 520px) {
+    .calendario-panel { padding: 13px; }
+    .calendario-grid, .calendario-dias-semana { gap: 4px; }
+    .calendario-grid { grid-auto-rows: minmax(51px, auto); }
+    .dia-calendario { border-radius: 8px; padding: 7px 1px 5px; }
+    .calendario-dias-semana { font-size: .72rem; }
   }
 </style>
 
@@ -2428,53 +2465,141 @@ footer p { color: #FFE7D2; }
 import { supabase } from './supabase-config.js';
 
 const contenedorActividades = document.getElementById('lista-actividades');
+const cuadricula = document.getElementById('cuadriculaCalendario');
+const tituloMes = document.getElementById('mesAnioCalendario');
+const detalleDia = document.getElementById('detalleDiaCalendario');
+const botonMesAnterior = document.getElementById('mesAnterior');
+const botonMesSiguiente = document.getElementById('mesSiguiente');
 
-function renderizarActividades(actividades) {
-  contenedorActividades.replaceChildren();
+let actividades = [];
+let fechaVista = new Date();
+fechaVista = new Date(fechaVista.getFullYear(), fechaVista.getMonth(), 1);
+let fechaSeleccionada = null;
 
-  if (!actividades || actividades.length === 0) {
+function fechaLocal(anio, mes, dia) {
+  return `${anio}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+}
+
+function fechaDeHoy() {
+  const hoy = new Date();
+  return fechaLocal(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+}
+
+function fechaBonita(fecha) {
+  if (!fecha) return '';
+  const [anio, mes, dia] = String(fecha).slice(0, 10).split('-').map(Number);
+  return new Date(anio, mes - 1, dia).toLocaleDateString('es-AR', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+}
+
+function actividadesDeFecha(fecha) {
+  return actividades.filter(item => String(item.fecha || '').slice(0, 10) === fecha);
+}
+
+function mostrarDetalle(fecha) {
+  fechaSeleccionada = fecha;
+  const delDia = actividadesDeFecha(fecha);
+  detalleDia.replaceChildren();
+
+  const encabezado = document.createElement('h3');
+  encabezado.textContent = fechaBonita(fecha);
+  detalleDia.appendChild(encabezado);
+
+  if (!delDia.length) {
     const mensaje = document.createElement('p');
-    mensaje.textContent = 'Todavía no hay actividades publicadas.';
+    mensaje.textContent = 'No hay actividades programadas para esta fecha.';
+    detalleDia.appendChild(mensaje);
+    return;
+  }
+
+  delDia.forEach(item => {
+    const tarjeta = document.createElement('article');
+    tarjeta.className = 'actividad-calendario';
+    const nombre = document.createElement('strong');
+    nombre.textContent = item.titulo || 'Actividad';
+    const descripcion = document.createElement('p');
+    descripcion.textContent = item.descripcion || 'Más información próximamente.';
+    const hora = document.createElement('p');
+    hora.textContent = item.hora ? `🕒 ${String(item.hora).slice(0, 5)}` : '🕒 Horario a confirmar';
+    tarjeta.append(nombre, descripcion, hora);
+    detalleDia.appendChild(tarjeta);
+  });
+}
+
+function renderizarCalendario() {
+  const anio = fechaVista.getFullYear();
+  const mes = fechaVista.getMonth();
+  tituloMes.textContent = new Date(anio, mes, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+  cuadricula.replaceChildren();
+
+  const primerDia = new Date(anio, mes, 1);
+  const desplazamiento = (primerDia.getDay() + 6) % 7; // Semana desde lunes.
+  const diasDelMes = new Date(anio, mes + 1, 0).getDate();
+  const celdas = Math.ceil((desplazamiento + diasDelMes) / 7) * 7;
+  const hoy = fechaDeHoy();
+
+  for (let i = 0; i < celdas; i++) {
+    const numero = i - desplazamiento + 1;
+    const fechaCelda = new Date(anio, mes, numero);
+    const clave = fechaLocal(fechaCelda.getFullYear(), fechaCelda.getMonth(), fechaCelda.getDate());
+    const dia = document.createElement('button');
+    dia.type = 'button';
+    dia.className = 'dia-calendario';
+    if (fechaCelda.getMonth() !== mes) dia.classList.add('otro-mes');
+    if (clave === hoy) dia.classList.add('hoy');
+    if (clave === fechaSeleccionada) dia.classList.add('seleccionado');
+    if (actividadesDeFecha(clave).length) dia.classList.add('tiene-actividad');
+    dia.setAttribute('aria-label', `${fechaBonita(clave)}${actividadesDeFecha(clave).length ? ', tiene actividades' : ''}`);
+
+    const numeroDia = document.createElement('span');
+    numeroDia.className = 'numero-dia';
+    numeroDia.textContent = String(fechaCelda.getDate());
+    dia.appendChild(numeroDia);
+
+    if (actividadesDeFecha(clave).length) {
+      const punto = document.createElement('span');
+      punto.className = 'marca-actividad';
+      punto.setAttribute('aria-hidden', 'true');
+      dia.appendChild(punto);
+    }
+
+    dia.addEventListener('click', () => {
+      if (fechaCelda.getMonth() !== mes) fechaVista = new Date(fechaCelda.getFullYear(), fechaCelda.getMonth(), 1);
+      mostrarDetalle(clave);
+      renderizarCalendario();
+    });
+    cuadricula.appendChild(dia);
+  }
+}
+
+function renderizarLista(actividadesFuturas) {
+  contenedorActividades.replaceChildren();
+  if (!actividadesFuturas.length) {
+    const mensaje = document.createElement('p');
+    mensaje.textContent = 'Todavía no hay próximas actividades publicadas.';
     contenedorActividades.appendChild(mensaje);
     return;
   }
 
-  actividades.forEach((actividad) => {
+  actividadesFuturas.forEach(item => {
     const tarjeta = document.createElement('article');
     tarjeta.className = 'actividad-publica';
-
     const titulo = document.createElement('h3');
-    titulo.textContent = actividad.titulo || 'Actividad';
-
+    titulo.textContent = item.titulo || 'Actividad';
     const descripcion = document.createElement('p');
-    descripcion.textContent = actividad.descripcion || 'Más información próximamente.';
-
+    descripcion.textContent = item.descripcion || 'Más información próximamente.';
     const fecha = document.createElement('p');
-    if (actividad.fecha) {
-      const [anio, mes, dia] = actividad.fecha.split('-');
-      fecha.textContent = `📅 ${dia}/${mes}/${anio}`;
-    }
-
+    fecha.textContent = `📅 ${fechaBonita(String(item.fecha).slice(0, 10))}`;
     const hora = document.createElement('p');
-    hora.textContent = `🕒 ${(actividad.hora || '').slice(0, 5)}`;
-
+    hora.textContent = item.hora ? `🕒 ${String(item.hora).slice(0, 5)}` : '🕒 Horario a confirmar';
     tarjeta.append(titulo, descripcion, fecha, hora);
     contenedorActividades.appendChild(tarjeta);
   });
 }
 
-// Devuelve la fecha de hoy en formato YYYY-MM-DD usando la hora local.
-function obtenerFechaLocal() {
-  const ahora = new Date();
-  const anio = ahora.getFullYear();
-  const mes = String(ahora.getMonth() + 1).padStart(2, '0');
-  const dia = String(ahora.getDate()).padStart(2, '0');
-  return `${anio}-${mes}-${dia}`;
-}
-
 async function cargarActividades() {
   contenedorActividades.textContent = 'Cargando actividades...';
-
   const { data, error } = await supabase
     .from('actividades')
     .select('*')
@@ -2484,32 +2609,32 @@ async function cargarActividades() {
   if (error) {
     console.error('Error al cargar actividades:', error);
     contenedorActividades.textContent = 'No se pudieron cargar las actividades en este momento.';
+    detalleDia.textContent = 'No se pudo cargar el calendario. Intentá nuevamente más tarde.';
     return;
   }
 
-  // Mostrar solamente actividades de hoy o de fechas futuras.
-  // Las actividades anteriores dejan de aparecer en la web pública,
-  // pero permanecen en Supabase y en el panel de administración.
-  const hoy = obtenerFechaLocal();
-  const actividadesVigentes = (data || []).filter(
-    actividad => actividad.fecha && actividad.fecha >= hoy
-  );
-
-  renderizarActividades(actividadesVigentes);
+  actividades = (data || []).filter(item => item.fecha);
+  renderizarCalendario();
+  renderizarLista(actividades.filter(item => String(item.fecha).slice(0, 10) >= fechaDeHoy()));
+  if (fechaSeleccionada) mostrarDetalle(fechaSeleccionada);
 }
 
-// Primera carga al abrir el sitio.
+botonMesAnterior.addEventListener('click', () => {
+  fechaVista = new Date(fechaVista.getFullYear(), fechaVista.getMonth() - 1, 1);
+  renderizarCalendario();
+});
+botonMesSiguiente.addEventListener('click', () => {
+  fechaVista = new Date(fechaVista.getFullYear(), fechaVista.getMonth() + 1, 1);
+  renderizarCalendario();
+});
+
 cargarActividades();
 
-// Actualiza el calendario cuando se agrega, edita o elimina una actividad.
+// Si se agrega, modifica o elimina una actividad en Supabase, se actualiza el calendario.
 supabase
-  .channel('actividades-publicas-index')
-  .on(
-    'postgres_changes',
-    { event: '*', schema: 'public', table: 'actividades' },
-    () => cargarActividades()
-  )
-  .subscribe((status) => {
+  .channel('actividades-publicas-calendario')
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'actividades' }, cargarActividades)
+  .subscribe(status => {
     if (status === 'CHANNEL_ERROR') {
       console.warn('No se pudo activar la actualización en tiempo real. La carga inicial sigue funcionando.');
     }
