@@ -1,33 +1,170 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Administración | Huanguelén Dona Vida</title><link rel="icon" href="logo.png" type="image/png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administración | Huanguelén Dona Vida</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f9ff;color:#183650;line-height:1.5}header{background:linear-gradient(120deg,#082e5c,#1769c2);color:#fff;padding:25px 5%}header h1{margin:0 0 5px}main{width:min(1000px,92%);margin:28px auto 60px}.panel{background:#fff;border:1px solid #dceafa;border-radius:15px;padding:22px;margin:18px 0;box-shadow:0 4px 18px #1231}.fila{display:grid;grid-template-columns:1fr 1fr;gap:14px}.campo{display:flex;flex-direction:column;gap:6px;margin:10px 0}.campo.completo{grid-column:1/-1}input,textarea{width:100%;padding:12px;border:1px solid #cbd8e5;border-radius:8px;font:inherit}textarea{min-height:90px;resize:vertical}button,.boton{border:0;border-radius:8px;padding:11px 16px;background:#1769c2;color:white;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button.sec{background:#eaf4ff;color:#1769c2}button.borrar{background:#fff0f0;color:#b42318}.acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actividad{padding:16px;border:1px solid #dceafa;border-radius:12px;margin-top:12px}.actividad h3{margin:0 0 6px;color:#1769c2}.muted{color:#60758a}.mensaje{padding:12px;border-radius:8px;background:#eaf4ff;margin:12px 0}.error{background:#fff0f0;color:#a11}.oculto{display:none!important}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}@media(max-width:600px){.fila{grid-template-columns:1fr}.campo.completo{grid-column:auto}}
-</style></head><body>
-<header><h1>Huanguelén Dona Vida</h1><p>Panel privado · Administración de actividades</p></header>
-<main>
-<div class="top"><a class="boton" href="index.html">← Volver al sitio</a><button id="salir" class="sec oculto" type="button">Cerrar sesión</button></div>
-<div id="mensaje" class="mensaje" role="status">Ingresá con la cuenta autorizada para administrar el calendario.</div>
-<section id="login" class="panel"><h2>Acceso de administración</h2><form id="form-login"><div class="campo"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" required></div><div class="campo"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required></div><button type="submit">Ingresar</button></form></section>
-<section id="gestion" class="oculto">
-<div class="panel"><h2 id="titulo-form">Agregar una actividad</h2><form id="form-actividad"><input id="actividad-id" type="hidden"><div class="fila"><div class="campo completo"><label for="titulo">Título</label><input id="titulo" maxlength="120" required></div><div class="campo completo"><label for="descripcion">Descripción</label><textarea id="descripcion" maxlength="1000"></textarea></div><div class="campo"><label for="fecha">Fecha</label><input id="fecha" type="date" required></div><div class="campo"><label for="hora">Hora</label><input id="hora" type="time" required></div></div><div class="acciones"><button id="guardar" type="submit">Publicar actividad</button><button id="cancelar" class="sec oculto" type="button">Cancelar edición</button></div></form></div>
-<div class="panel"><h2>Actividades publicadas</h2><p class="muted">Las actividades que agregues acá aparecerán automáticamente en la página pública.</p><div id="lista-admin">Cargando...</div></div>
-</section></main>
+:root{--vino:#7b2936;--vino2:#a34452;--rosa:#f8e9eb;--fondo:#f6f7fb;--texto:#292b35;--muted:#727584;--borde:#e7e8ee;--blanco:#fff;--verde:#16865b;--rojo:#c43d4d}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.top{background:linear-gradient(120deg,#702632,#a84c5a);color:#fff;padding:22px max(22px,calc((100% - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:800;letter-spacing:.3px}.brand small{display:block;font-weight:400;opacity:.85}
+.wrap{max-width:1200px;margin:28px auto;padding:0 20px}.login,.panel,.card{background:#fff;border:1px solid var(--borde);border-radius:18px;box-shadow:0 8px 28px #26283a0a}
+.login{max-width:440px;margin:9vh auto;padding:30px}.panel{padding:22px}.hidden{display:none!important}
+h1{font-size:26px;margin:0 0 5px}h2{font-size:19px;margin:0 0 16px}.muted{color:var(--muted)}.small{font-size:13px}
+label{display:block;font-weight:650;font-size:13px;margin:0 0 6px}
+input,select,textarea{width:100%;border:1px solid #dfe1e8;border-radius:10px;padding:11px 12px;background:#fff;color:var(--texto);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--vino2);box-shadow:0 0 0 3px #a3445218}
+textarea{min-height:100px;resize:vertical}.field{min-width:0}.formgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px}.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}.span-3{grid-column:span 3}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700}.primary{background:var(--vino);color:#fff}.secondary{background:var(--rosa);color:var(--vino)}.ghost{background:#f0f1f5;color:#454858}.danger{background:#fff0f1;color:var(--rojo)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.headerline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 22px}.stat{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:15px}.stat strong{font-size:25px;display:block;color:var(--vino)}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:18px;align-items:start}
+.eventlist{display:grid;gap:10px}.event{border:1px solid var(--borde);border-left:5px solid var(--vino2);border-radius:12px;padding:13px;display:flex;justify-content:space-between;gap:12px;background:#fff}.event h3{font-size:15px;margin:0 0 4px}.event p{margin:2px 0;color:var(--muted);font-size:13px}.event-actions{display:flex;gap:6px;align-items:center}.event-actions button{border:0;border-radius:8px;padding:8px 10px;background:#f0f1f5}
+.notice{padding:11px 13px;border-radius:10px;margin:12px 0;background:#f1f4fa;color:#4b5365}.notice.error{background:#fff0f1;color:#a3293b}.notice.ok{background:#eaf8f1;color:#146b49}
+.inline{display:flex;align-items:center;gap:9px}.inline input{width:auto}.toolbar{display:flex;gap:10px;flex-wrap:wrap}.toolbar input{max-width:270px}.pill{font-size:11px;padding:3px 8px;border-radius:20px;background:#f4e9eb;color:var(--vino);font-weight:700}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.span-8,.span-6,.span-4,.span-3{grid-column:span 12}.stats{grid-template-columns:1fr 1fr}.top{padding:18px 20px}}
+@media(max-width:460px){.stats{grid-template-columns:1fr}.panel{padding:16px}.event{flex-direction:column}.event-actions{justify-content:flex-end}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">❤️ HUANGUELÉN DONA VIDA <small>Panel de administración · Actividades</small></div><button id="logout" class="btn secondary hidden">Cerrar sesión</button></header>
+<main class="wrap">
+<section id="loginBox" class="login">
+<h1>Ingresar al panel</h1><p class="muted">Acceso exclusivo para administradores.</p>
+<div class="field" style="margin:18px 0"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="admin@ejemplo.com"></div>
+<div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"></div>
+<div class="actions"><button id="loginBtn" class="btn primary">Ingresar</button></div><div id="loginMsg" class="notice hidden" role="status"></div>
+</section>
+<section id="adminApp" class="hidden">
+<div class="headerline"><div><h1>Gestión de actividades</h1><div class="muted">Creá eventos y administrá lo que se muestra en el calendario público.</div></div><button id="newBtn" class="btn primary">＋ Nueva actividad</button></div>
+<div class="stats">
+<div class="stat"><strong id="totalCount">0</strong><span class="muted small">Actividades cargadas</span></div>
+<div class="stat"><strong id="upcomingCount">0</strong><span class="muted small">Próximas actividades</span></div>
+<div class="stat"><strong id="monthCount">0</strong><span class="muted small">Este mes</span></div>
+</div>
+<div class="layout">
+<section class="panel" id="editor">
+<div class="headerline"><div><h2 id="formTitle">Nueva actividad</h2><span class="muted small">Los campos con * son obligatorios.</span></div><span id="modePill" class="pill">NUEVA</span></div>
+<form id="eventForm">
+<input type="hidden" id="eventId">
+<div class="formgrid">
+<div class="field span-12"><label for="titulo">Nombre de la actividad *</label><input id="titulo" maxlength="120" required placeholder="Ej. Reunión de voluntarios"></div>
+<div class="field span-6"><label for="fecha">Fecha de inicio *</label><input id="fecha" type="date" required></div>
+<div class="field span-6"><label for="fecha_fin">Fecha de finalización</label><input id="fecha_fin" type="date"></div>
+<div class="field span-4"><label for="hora">Hora de inicio</label><input id="hora" type="time"></div>
+<div class="field span-4"><label for="hora_fin">Hora de finalización</label><input id="hora_fin" type="time"></div>
+<div class="field span-4"><label>Duración</label><div class="inline" style="height:44px"><input id="todo_el_dia" type="checkbox"><label for="todo_el_dia" style="margin:0">Todo el día</label></div></div>
+<div class="field span-6"><label for="lugar">Ubicación</label><input id="lugar" maxlength="180" placeholder="Ej. Salón municipal"></div>
+<div class="field span-6"><label for="categoria">Tipo de actividad</label><select id="categoria"><option value="Reunión">Reunión</option><option value="Colecta">Colecta</option><option value="Campaña">Campaña</option><option value="Capacitación">Capacitación</option><option value="Evento">Evento</option><option value="Otro">Otro</option></select></div>
+<div class="field span-6"><label for="repeticion">Repetición</label><select id="repeticion"><option value="No se repite">No se repite</option><option value="Diariamente">Diariamente</option><option value="Semanalmente">Semanalmente</option><option value="Mensualmente">Mensualmente</option><option value="Anualmente">Anualmente</option></select></div>
+<div class="field span-6"><label for="recordatorio_minutos">Recordatorio (minutos antes)</label><select id="recordatorio_minutos"><option value="0">Sin recordatorio</option><option value="10">10 minutos</option><option value="30" selected>30 minutos</option><option value="60">1 hora</option><option value="1440">1 día</option><option value="10080">1 semana</option></select></div>
+<div class="field span-6"><label for="color">Color en el calendario</label><select id="color"><option value="#9b4050">Bordó</option><option value="#2878b8">Azul</option><option value="#24845d">Verde</option><option value="#8b63b6">Violeta</option><option value="#d28a2e">Naranja</option></select></div>
+<div class="field span-6"><label for="estado">Publicación</label><select id="estado"><option value="publicada">Publicada</option><option value="borrador">Borrador</option><option value="cancelada">Cancelada</option></select></div>
+<div class="field span-12"><label for="descripcion">Descripción / información para participantes</label><textarea id="descripcion" maxlength="2000" placeholder="Contá de qué se trata, qué deben llevar o cómo participar..."></textarea></div>
+<div class="field span-12"><label for="enlace">Enlace relacionado (opcional)</label><input id="enlace" type="url" placeholder="https://..."></div>
+</div>
+<div id="formMsg" class="notice hidden" role="status"></div>
+<div class="actions"><button class="btn primary" id="saveBtn" type="submit">Guardar actividad</button><button class="btn ghost" id="cancelBtn" type="button">Limpiar</button></div>
+</form>
+</section>
+<section class="panel">
+<div class="headerline"><div><h2>Actividades cargadas</h2><span class="muted small">Editá, filtrá o eliminá eventos.</span></div></div>
+<div class="toolbar" style="margin-bottom:14px"><input id="search" type="search" placeholder="Buscar actividad..."><select id="filter"><option value="todas">Todas</option><option value="publicada">Publicadas</option><option value="borrador">Borradores</option><option value="cancelada">Canceladas</option><option value="futuras">Próximas</option></select></div>
+<div id="eventList" class="eventlist"><p class="muted">Cargando actividades...</p></div>
+</section>
+</div>
+</section>
+</main>
 <script type="module">
 import { supabase } from './supabase-config.js';
-const $=id=>document.getElementById(id); const login=$('login'), gestion=$('gestion'), msg=$('mensaje');
-function aviso(texto,error=false){msg.textContent=texto;msg.className='mensaje'+(error?' error':'');}
-async function comprobarAdmin(){const {data:{user}}=await supabase.auth.getUser();if(!user){login.classList.remove('oculto');gestion.classList.add('oculto');$('salir').classList.add('oculto');return false;}const {data,error}=await supabase.from('calendario_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(error||!data){await supabase.auth.signOut();login.classList.remove('oculto');gestion.classList.add('oculto');$('salir').classList.add('oculto');aviso('Esta cuenta no está habilitada para administrar el calendario.',true);return false;}login.classList.add('oculto');gestion.classList.remove('oculto');$('salir').classList.remove('oculto');aviso('Sesión iniciada. Podés administrar las actividades.');await cargar();return true;}
-$('form-login').addEventListener('submit',async e=>{e.preventDefault();aviso('Verificando acceso...');const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){aviso('No se pudo iniciar sesión. Revisá el correo y la contraseña.',true);return;}await comprobarAdmin();});
-$('salir').addEventListener('click',async()=>{await supabase.auth.signOut();$('form-login').reset();await comprobarAdmin();aviso('Sesión cerrada.');});
-function fechaAR(f){const [a,m,d]=f.split('-');return `${d}/${m}/${a}`;}
-async function cargar(){const box=$('lista-admin');box.textContent='Cargando actividades...';const {data,error}=await supabase.from('actividades').select('*').order('fecha',{ascending:true}).order('hora',{ascending:true});if(error){box.textContent='No se pudieron cargar las actividades.';aviso(error.message,true);return;}box.replaceChildren();if(!data.length){box.textContent='Todavía no hay actividades cargadas.';return;}for(const a of data){const card=document.createElement('article');card.className='actividad';const h=document.createElement('h3');h.textContent=a.titulo;const d=document.createElement('p');d.textContent=a.descripcion||'Sin descripción';const f=document.createElement('p');f.textContent=`📅 ${fechaAR(a.fecha)} · 🕒 ${(a.hora||'').slice(0,5)}`;const actions=document.createElement('div');actions.className='acciones';const edit=document.createElement('button');edit.type='button';edit.className='sec';edit.textContent='Editar';edit.addEventListener('click',()=>editar(a));const del=document.createElement('button');del.type='button';del.className='borrar';del.textContent='Eliminar';del.addEventListener('click',()=>eliminar(a));actions.append(edit,del);card.append(h,d,f,actions);box.append(card);}}
-function editar(a){$('actividad-id').value=a.id;$('titulo').value=a.titulo;$('descripcion').value=a.descripcion||'';$('fecha').value=a.fecha;$('hora').value=(a.hora||'').slice(0,5);$('titulo-form').textContent='Editar actividad';$('guardar').textContent='Guardar cambios';$('cancelar').classList.remove('oculto');window.scrollTo({top:0,behavior:'smooth'});}
-function limpiar(){ $('form-actividad').reset();$('actividad-id').value='';$('titulo-form').textContent='Agregar una actividad';$('guardar').textContent='Publicar actividad';$('cancelar').classList.add('oculto');}
-$('cancelar').addEventListener('click',limpiar);
-$('form-actividad').addEventListener('submit',async e=>{e.preventDefault();const id=$('actividad-id').value;const payload={titulo:$('titulo').value.trim(),descripcion:$('descripcion').value.trim(),fecha:$('fecha').value,hora:$('hora').value};if(!payload.titulo||!payload.fecha||!payload.hora)return;const result=id?await supabase.from('actividades').update(payload).eq('id',Number(id)):await supabase.from('actividades').insert(payload);if(result.error){aviso('No se pudo guardar: '+result.error.message,true);return;}aviso(id?'Actividad actualizada correctamente.':'Actividad publicada correctamente.');limpiar();await cargar();});
-async function eliminar(a){if(!confirm(`¿Eliminar la actividad "${a.titulo}"?`))return;const {error}=await supabase.from('actividades').delete().eq('id',a.id);if(error){aviso('No se pudo eliminar: '+error.message,true);return;}aviso('Actividad eliminada.');await cargar();}
-supabase.auth.onAuthStateChange(()=>{});comprobarAdmin();
-</script></body></html>
+const $ = id => document.getElementById(id);
+let events = [];
+let currentUser = null;
+const fields = ['titulo','fecha','fecha_fin','hora','hora_fin','lugar','categoria','repeticion','recordatorio_minutos','color','estado','descripcion','enlace'];
+const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+function msg(el,text,type=''){el.textContent=text;el.className='notice '+type;el.classList.remove('hidden');}
+function hideMsg(el){el.classList.add('hidden');}
+function dateText(value){if(!value)return '';const [y,m,d]=value.slice(0,10).split('-');return `${d}/${m}/${y}`;}
+function resetForm(){ $('eventForm').reset();$('eventId').value='';$('recordatorio_minutos').value='30';$('estado').value='publicada';$('formTitle').textContent='Nueva actividad';$('modePill').textContent='NUEVA';$('saveBtn').textContent='Guardar actividad';hideMsg($('formMsg')); }
+function formData(){const data={};for(const f of fields){let v=$(f).value.trim();if(f==='recordatorio_minutos')v=Number(v);data[f]=v||null;}data.todo_el_dia=$('todo_el_dia').checked; if(data.todo_el_dia){data.hora=null;data.hora_fin=null;}return data;}
+function render(){
+ const q=$('search').value.toLowerCase(), filter=$('filter').value, now=today();
+ let shown=events.filter(e=>(e.titulo||'').toLowerCase().includes(q)||(e.descripcion||'').toLowerCase().includes(q));
+ if(filter==='futuras')shown=shown.filter(e=>e.fecha>=now);
+ else if(filter!=='todas')shown=shown.filter(e=>e.estado===filter);
+ shown.sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')||(a.hora||'').localeCompare(b.hora||''));
+ $('totalCount').textContent=events.length;
+ $('upcomingCount').textContent=events.filter(e=>e.fecha>=now&&e.estado==='publicada').length;
+ const month=now.slice(0,7);$('monthCount').textContent=events.filter(e=>(e.fecha||'').startsWith(month)).length;
+ const list=$('eventList');list.replaceChildren();
+ if(!shown.length){const p=document.createElement('p');p.className='muted';p.textContent='No hay actividades que coincidan con el filtro.';list.append(p);return;}
+ shown.forEach(e=>{
+  const card=document.createElement('article');card.className='event';card.style.borderLeftColor=e.color||'#9b4050';
+  const info=document.createElement('div');const h=document.createElement('h3');h.textContent=e.titulo||'Actividad';const p=document.createElement('p');
+  p.textContent=`${dateText(e.fecha)}${e.hora?' · '+e.hora.slice(0,5):' · Todo el día'}${e.lugar?' · '+e.lugar:''}`;
+  const status=document.createElement('span');status.className='pill';status.textContent=e.estado||'publicada';info.append(h,p,status);
+  const actions=document.createElement('div');actions.className='event-actions';
+  const edit=document.createElement('button');edit.type='button';edit.textContent='Editar';edit.addEventListener('click',()=>editEvent(e));
+  const del=document.createElement('button');del.type='button';del.textContent='Eliminar';del.className='danger';del.addEventListener('click',()=>deleteEvent(e));
+  actions.append(edit,del);card.append(info,actions);list.append(card);
+ });
+}
+async function loadEvents(){
+ $('eventList').innerHTML='<p class="muted">Actualizando...</p>';
+ const {data,error}=await supabase.from('actividades').select('*').order('fecha',{ascending:true}).order('hora',{ascending:true});
+ if(error){$('eventList').textContent='No se pudieron cargar las actividades. Revisá la tabla y los permisos de Supabase.';console.error(error);return;}
+ events=data||[];render();
+}
+function editEvent(e){
+ $('eventId').value=e.id;
+ fields.forEach(f=>{if($(f))$(f).value=e[f]??(f==='recordatorio_minutos'?30:f==='estado'?'publicada':f==='categoria'?'Reunión':f==='repeticion'?'No se repite':f==='color'?'#9b4050':'');});
+ $('todo_el_dia').checked=!!e.todo_el_dia;
+ $('formTitle').textContent='Editar actividad';$('modePill').textContent='EDICIÓN';$('saveBtn').textContent='Guardar cambios';hideMsg($('formMsg'));
+ $('editor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function deleteEvent(e){
+ if(!confirm(`¿Eliminar "${e.titulo}"? Esta acción no se puede deshacer.`))return;
+ const {error}=await supabase.from('actividades').delete().eq('id',e.id);
+ if(error){alert('No se pudo eliminar. Revisá los permisos de Supabase.');console.error(error);return;}
+ await loadEvents();
+}
+$('loginBtn').addEventListener('click',async()=>{
+ hideMsg($('loginMsg'));$('loginBtn').disabled=true;
+ const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ $('loginBtn').disabled=false;
+ if(error){msg($('loginMsg'),'No se pudo iniciar sesión. Revisá el correo y la contraseña.','error');return;}
+ await checkSession(data.user);
+});
+async function checkSession(user){
+ currentUser=user||null;
+ const role=user?.app_metadata?.role;
+ if(!user){$('loginBox').classList.remove('hidden');$('adminApp').classList.add('hidden');$('logout').classList.add('hidden');return;}
+ if(role!=='admin'){
+  await supabase.auth.signOut();msg($('loginMsg'),'Tu cuenta no tiene permisos de administrador.','error');$('loginBox').classList.remove('hidden');return;
+ }
+ $('loginBox').classList.add('hidden');$('adminApp').classList.remove('hidden');$('logout').classList.remove('hidden');await loadEvents();
+}
+$('logout').addEventListener('click',async()=>{await supabase.auth.signOut();checkSession(null);});
+$('eventForm').addEventListener('submit',async ev=>{
+ ev.preventDefault();hideMsg($('formMsg'));
+ const data=formData();
+ if(data.fecha_fin&&data.fecha_fin<data.fecha){msg($('formMsg'),'La fecha de finalización no puede ser anterior a la fecha de inicio.','error');return;}
+ if(data.hora&&data.hora_fin&&data.fecha===data.fecha_fin&&data.hora_fin<data.hora){msg($('formMsg'),'La hora de finalización debe ser posterior a la de inicio.','error');return;}
+ $('saveBtn').disabled=true;
+ const id=$('eventId').value;
+ const result=id?await supabase.from('actividades').update(data).eq('id',id):await supabase.from('actividades').insert(data);
+ $('saveBtn').disabled=false;
+ if(result.error){console.error(result.error);msg($('formMsg'),'No se pudo guardar. Ejecutá primero el SQL de configuración incluido con este panel y revisá las políticas de Supabase.','error');return;}
+ msg($('formMsg'),id?'Actividad actualizada correctamente.':'Actividad creada correctamente.','ok');resetForm();await loadEvents();
+});
+$('newBtn').addEventListener('click',()=>{resetForm();$('editor').scrollIntoView({behavior:'smooth'});});
+$('cancelBtn').addEventListener('click',resetForm);
+$('search').addEventListener('input',render);$('filter').addEventListener('change',render);
+$('todo_el_dia').addEventListener('change',e=>{ $('hora').disabled=e.target.checked;$('hora_fin').disabled=e.target.checked;});
+supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user)checkSession(session.user);});
+const {data:{session}}=await supabase.auth.getSession();await checkSession(session?.user||null);
+supabase.channel('admin-actividades-live').on('postgres_changes',{event:'*',schema:'public',table:'actividades'},loadEvents).subscribe();
+</script>
+</body>
+</html>
