@@ -2426,11 +2426,6 @@ footer p { color: #FFE7D2; }
     <p>Cargando actividades...</p>
   </div>
 
-  <h3 class="titulo-proximas titulo-cumples">🎂 Próximos cumpleaños</h3>
-  <div id="lista-cumpleanos" class="lista-cumpleanos">
-    <p>Cargando cumpleaños...</p>
-  </div>
-  <p id="totalCumples" class="nota-cumples" aria-live="polite"></p>
   <p class="nota-cumples">¿Querés que tu cumpleaños aparezca acá? Completá el formulario de cumpleaños de Huanguelén Dona Vida y se publica automáticamente en pocos minutos.</p>
 </section>
 
@@ -2491,13 +2486,6 @@ footer p { color: #FFE7D2; }
   .actividad-publica { padding: 20px; border-radius: 14px; background: var(--superficie-suave); border-left: 4px solid var(--rojo); transition: transform .2s ease, box-shadow .2s ease; }
   .actividad-publica:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(126, 16, 24, .1); }
   .actividad-publica h3 { margin-top: 0; color: var(--azul-profundo); }
-  .lista-cumpleanos { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
-  .cumple-publico { padding: 16px 18px; border-radius: 14px; background: var(--violeta-suave); border: 1px solid var(--violeta-borde); border-left: 4px solid var(--violeta); transition: transform .2s ease, box-shadow .2s ease; animation: aparecerCal .3s ease both; }
-  .cumple-publico:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(91, 33, 182, .12); }
-  .cumple-publico strong { display: block; color: var(--violeta-oscuro); font-size: 1.02rem; margin-bottom: 4px; overflow-wrap: anywhere; }
-  .cumple-publico .cumple-fecha { margin: 0; color: var(--texto); font-size: .92rem; }
-  .cumple-publico .cumple-cuando { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: var(--violeta); color: #fff; font-size: .78rem; font-weight: 700; }
-  .cumple-publico.es-hoy { background: linear-gradient(135deg, #EBDDFF, var(--violeta-suave)); box-shadow: 0 0 0 2px var(--violeta); }
   .cumples-mes { max-width: 760px; margin: 0 auto 30px; padding: 16px 18px; border-radius: 16px; background: var(--violeta-suave); border: 1px solid var(--violeta-borde); border-left: 4px solid var(--violeta); }
   .cumples-mes h3 { margin: 0 0 12px; color: var(--violeta-oscuro); font-size: 1.05rem; text-transform: capitalize; }
   .cumples-mes p { margin: 0; color: var(--gris); }
@@ -2507,8 +2495,8 @@ footer p { color: #FFE7D2; }
   .nota-cumples { margin: 18px auto 0; max-width: 760px; text-align: center; color: var(--gris); font-size: .9rem; }
   @keyframes aparecerCal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
-    .detalle-dia-calendario.animar > *, .cumple-publico { animation: none; }
-    .cal-nav, .dia-calendario, .actividad-publica, .cumple-publico { transition: none; }
+    .detalle-dia-calendario.animar > * { animation: none; }
+    .cal-nav, .dia-calendario, .actividad-publica { transition: none; }
   }
   @media (max-width: 520px) {
     .seccion-calendario { --alto-celda: 54px; padding: 35px 14px; }
@@ -2516,8 +2504,6 @@ footer p { color: #FFE7D2; }
     .calendario-grid, .calendario-dias-semana { gap: 4px; }
     .dia-calendario { border-radius: 8px; padding: 8px 1px 5px; gap: 5px; }
     .calendario-dias-semana { font-size: .72rem; }
-    .lista-cumpleanos { grid-template-columns: 1fr 1fr; gap: 10px; }
-    .cumple-publico { padding: 13px 12px; }
   }
 </style>
 
@@ -2525,9 +2511,7 @@ footer p { color: #FFE7D2; }
 import { supabase } from './supabase-config.js';
 
 const contenedorActividades = document.getElementById('lista-actividades');
-const contenedorCumples = document.getElementById('lista-cumpleanos');
 const contenedorCumplesMes = document.getElementById('cumplesDelMes');
-const textoTotalCumples = document.getElementById('totalCumples');
 const cuadricula = document.getElementById('cuadriculaCalendario');
 const tituloMes = document.getElementById('mesAnioCalendario');
 const detalleDia = document.getElementById('detalleDiaCalendario');
@@ -2535,9 +2519,6 @@ const botonMesAnterior = document.getElementById('mesAnterior');
 const botonMesSiguiente = document.getElementById('mesSiguiente');
 
 const INTERVALO_ACTUALIZACION_MS = 300000; // Respaldo si Realtime no está habilitado.
-const MIN_PROXIMOS_CUMPLES = 8;   // Siempre se muestran al menos estos, si existen.
-const DIAS_VENTANA_PROXIMOS = 30; // Y además todos los que cumplen dentro de este plazo.
-const MAX_PROXIMOS_CUMPLES = 60;
 const TAMANO_PAGINA = 1000;       // Supabase devuelve como máximo 1000 filas por consulta: se pide por páginas.
 const MESES_TEXTO = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DIAS_POR_MES = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -2551,8 +2532,6 @@ let fechaSeleccionada = null;
 let primeraCargaActividades = true;
 let primeraCargaCumples = true;
 let errorCumplesAvisado = false;
-let totalFilasLeidas = 0;
-let totalDescartadas = 0;
 let cargando = false;
 let recargaPendiente = false;
 
@@ -2632,62 +2611,6 @@ function cumplesDeFecha(anio, mes, dia) {
     if (bisiestos.length) return [...base, ...bisiestos].sort((a, b) => a.localeCompare(b, 'es'));
   }
   return base;
-}
-
-function proximosCumpleanos() {
-  const ahora = new Date();
-  const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
-  const resultado = cumpleanos.map(c => {
-    let anio = hoy.getFullYear();
-    const ocurrencia = a => (c.mes === 2 && c.dia === 29 && !esBisiesto(a))
-      ? new Date(a, 1, 28)
-      : new Date(a, c.mes - 1, c.dia);
-    let fecha = ocurrencia(anio);
-    if (fecha < hoy) fecha = ocurrencia(anio + 1);
-    const dias = Math.round((fecha - hoy) / 86400000);
-    return { nombre: c.nombre, fecha, dias };
-  });
-  resultado.sort((a, b) => a.dias - b.dias || a.nombre.localeCompare(b.nombre, 'es'));
-  const enVentana = resultado.filter(item => item.dias <= DIAS_VENTANA_PROXIMOS);
-  const cantidad = Math.min(MAX_PROXIMOS_CUMPLES, Math.max(MIN_PROXIMOS_CUMPLES, enVentana.length));
-  return resultado.slice(0, cantidad);
-}
-
-function textoCuando(dias) {
-  if (dias === 0) return '¡Hoy! 🎉';
-  if (dias === 1) return 'Mañana';
-  return `En ${dias} días`;
-}
-
-function renderizarCumplesProximos() {
-  contenedorCumples.replaceChildren();
-  if (primeraCargaCumples) { // Nunca se pudo leer la tabla: se informa el problema en lugar de "no hay cumpleaños".
-    const aviso = document.createElement('p');
-    aviso.textContent = 'No se pudieron cargar los cumpleaños en este momento.';
-    contenedorCumples.appendChild(aviso);
-    return;
-  }
-  const proximos = proximosCumpleanos();
-  if (!proximos.length) {
-    const mensaje = document.createElement('p');
-    mensaje.textContent = 'Todavía no hay cumpleaños cargados.';
-    contenedorCumples.appendChild(mensaje);
-    return;
-  }
-  proximos.forEach(item => {
-    const tarjeta = document.createElement('article');
-    tarjeta.className = 'cumple-publico' + (item.dias === 0 ? ' es-hoy' : '');
-    const nombre = document.createElement('strong');
-    nombre.textContent = `🎂 ${item.nombre}`;
-    const fecha = document.createElement('p');
-    fecha.className = 'cumple-fecha';
-    fecha.textContent = item.fecha.toLocaleDateString('es-AR', { day: 'numeric', month: 'long' });
-    const cuando = document.createElement('span');
-    cuando.className = 'cumple-cuando';
-    cuando.textContent = textoCuando(item.dias);
-    tarjeta.append(nombre, fecha, cuando);
-    contenedorCumples.appendChild(tarjeta);
-  });
 }
 
 function renderizarCumplesDelMes() {
@@ -2875,11 +2798,6 @@ function renderizarLista(actividadesFuturas) {
 function actualizarVista() {
   renderizarCalendario();
   renderizarLista(actividades.filter(item => String(item.fecha).slice(0, 10) >= fechaDeHoy()));
-  renderizarCumplesProximos();
-  if (!primeraCargaCumples) {
-    const extra = totalDescartadas ? ` (${totalDescartadas} con datos inválidos no se muestran)` : '';
-    textoTotalCumples.textContent = `Cumpleaños publicados: ${cumpleanos.length}. Filas leídas desde la base: ${totalFilasLeidas}${extra}.`;
-  }
   if (fechaSeleccionada) mostrarDetalle(fechaSeleccionada, false);
 }
 
@@ -2922,7 +2840,6 @@ async function cargarCumpleanos() {
         errorCumplesAvisado = true;
       }
       if (primeraCargaCumples) {
-        contenedorCumples.textContent = 'No se pudieron cargar los cumpleaños en este momento.';
         contenedorCumplesMes.textContent = 'No se pudieron cargar los cumpleaños en este momento.';
       }
       return false;
@@ -2937,8 +2854,6 @@ async function cargarCumpleanos() {
   }
   cumpleanos = limpios;
   cumplesPorDia = indexarCumpleanos(cumpleanos);
-  totalFilasLeidas = filas.length;
-  totalDescartadas = descartadas.length;
   primeraCargaCumples = false;
   return true;
 }
