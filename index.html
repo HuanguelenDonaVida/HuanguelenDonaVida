@@ -4079,5 +4079,233 @@ mostrarPregunta();
 })();
 </script>
 
+<section id="mapa-una-vida">
+  <div class="mapa-intro">
+    <span>SOLIDARIDAD SIN FRONTERAS</span>
+    <h2>🌎 Una vida en acción</h2>
+    <p>
+      Cada punto representa una historia real de solidaridad.
+      Explorá el mundo y descubrí cómo las buenas acciones nos conectan.
+    </p>
+  </div>
+
+  <div class="mapa-contenedor">
+    <div id="mapa-mundial"></div>
+    <div id="mapa-cargando">Cargando historias del mundo...</div>
+  </div>
+
+  <div class="mapa-resumen">
+    <strong id="mapa-cantidad">0 acciones publicadas</strong>
+    <span>📍 Tocá un marcador para descubrir su historia.</span>
+  </div>
+</section>
+
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<style>
+#mapa-una-vida {
+  padding: 65px 20px;
+  background: #faf7f6;
+  color: #452a30;
+}
+
+.mapa-intro {
+  max-width: 760px;
+  margin: 0 auto 30px;
+  text-align: center;
+}
+
+.mapa-intro span {
+  color: #aa843c;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.mapa-intro h2 {
+  color: #792c3b;
+  font-size: clamp(28px, 5vw, 43px);
+  margin: 12px 0;
+}
+
+.mapa-intro p {
+  line-height: 1.7;
+  color: #71656a;
+}
+
+.mapa-contenedor {
+  position: relative;
+  max-width: 1200px;
+  margin: auto;
+}
+
+#mapa-mundial {
+  height: 540px;
+  width: 100%;
+  border-radius: 20px;
+  border: 1px solid #e7dfe0;
+  z-index: 1;
+}
+
+#mapa-cargando {
+  position: absolute;
+  z-index: 500;
+  top: 15px;
+  left: 15px;
+  background: white;
+  padding: 10px 14px;
+  border-radius: 9px;
+  box-shadow: 0 2px 10px #0002;
+  font-size: 13px;
+}
+
+.mapa-resumen {
+  max-width: 1200px;
+  margin: 16px auto 0;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #79515a;
+  font-size: 13px;
+}
+
+.mapa-resumen strong {
+  color: #792c3b;
+}
+
+.mapa-ficha {
+  max-width: 250px;
+  font-family: Arial, sans-serif;
+}
+
+.mapa-ficha h3 {
+  color: #792c3b;
+  margin: 0 0 8px;
+}
+
+.mapa-ficha p {
+  line-height: 1.5;
+}
+
+.mapa-ficha img {
+  width: 100%;
+  max-height: 150px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.mapa-pin {
+  color: #b58a36;
+  font-size: 29px;
+  text-shadow: 0 2px 5px #0006;
+}
+
+@media(max-width: 600px) {
+  #mapa-mundial {
+    height: 390px;
+  }
+}
+</style>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+(() => {
+  const URL_APPS_SCRIPT =
+    "https://script.google.com/macros/s/AKfycbwbdDqU7y32y6qkl0ZVhtHX8vdR3Q7BBA2-cGcFFX-98Gwbb5ZfE8aFUlFl_hczhfAxqw/exec";
+
+  const mapa = L.map("mapa-mundial", {
+    scrollWheelZoom: false
+  }).setView([20, 0], 2);
+
+  L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 18
+    }
+  ).addTo(mapa);
+
+  const icono = L.divIcon({
+    className: "",
+    html: '<span class="mapa-pin">📍</span>',
+    iconSize: [30, 35],
+    iconAnchor: [15, 32]
+  });
+
+  function textoSeguro(elemento, texto) {
+    elemento.textContent = texto || "";
+  }
+
+  function mostrarAcciones(acciones) {
+    acciones.forEach(accion => {
+      const lat = Number(accion.latitud);
+      const lng = Number(accion.longitud);
+
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+      const ficha = document.createElement("div");
+      ficha.className = "mapa-ficha";
+
+      const titulo = document.createElement("h3");
+      textoSeguro(titulo, accion.nombre || "Acción solidaria");
+
+      const descripcion = document.createElement("p");
+      textoSeguro(descripcion, accion.accion);
+
+      const lugar = document.createElement("p");
+      textoSeguro(
+        lugar,
+        "📍 " + accion.localidad + ", " + accion.pais
+      );
+
+      const fecha = document.createElement("p");
+      textoSeguro(fecha, "📅 " + accion.fecha);
+
+      ficha.append(titulo, descripcion, lugar, fecha);
+
+      if (accion.foto && accion.autorizacion === true) {
+        const imagen = document.createElement("img");
+        imagen.src = accion.foto;
+        imagen.alt = "Fotografía autorizada";
+        imagen.loading = "lazy";
+        ficha.append(imagen);
+      }
+
+      L.marker([lat, lng], { icon: icono })
+        .addTo(mapa)
+        .bindPopup(ficha);
+    });
+
+    document.getElementById("mapa-cantidad").textContent =
+      acciones.length + " acciones publicadas";
+
+    document.getElementById("mapa-cargando").textContent =
+      acciones.length
+        ? "¡Historias cargadas!"
+        : "Todavía no hay acciones aprobadas para mostrar.";
+  }
+
+  window.recibirAccionesMapa = mostrarAcciones;
+
+  const script = document.createElement("script");
+  script.src =
+    URL_APPS_SCRIPT +
+    "?action=mapa&callback=recibirAccionesMapa&_=" +
+    Date.now();
+
+  script.onerror = () => {
+    document.getElementById("mapa-cargando").textContent =
+      "No se pudieron cargar las historias. Intentá más tarde.";
+  };
+
+  document.body.appendChild(script);
+})();
+</script>
+
 </body>
 </html>
