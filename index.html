@@ -4460,13 +4460,13 @@ mostrarPregunta();
 }
 
 .galeria-encabezado span {
-  color: #a83255;
+  color: var(--rojo);
   font-weight: 700;
 }
 
 .galeria-encabezado h2 {
   font-size: 2rem;
-  color: #76243f;
+  color: var(--azul-profundo);
   margin: 10px 0;
 }
 
@@ -4488,7 +4488,7 @@ mostrarPregunta();
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 5px 20px rgba(0,0,0,.09);
-  border: 1px solid #f0dce3;
+  border: 1px solid var(--borde);
 }
 
 .accion-solidaria img {
@@ -4496,7 +4496,7 @@ mostrarPregunta();
   height: 210px;
   object-fit: cover;
   display: block;
-  background: #f5edf0;
+  background: var(--superficie-suave);
 }
 
 .accion-contenido {
@@ -4504,7 +4504,7 @@ mostrarPregunta();
 }
 
 .accion-contenido h3 {
-  color: #76243f;
+  color: var(--azul-profundo);
   margin: 0 0 10px;
 }
 
@@ -4516,7 +4516,7 @@ mostrarPregunta();
 .accion-ubicacion,
 .accion-fecha {
   font-size: .9rem;
-  color: #8b5267;
+  color: var(--rojo);
 }
 
 .galeria-cargando,
@@ -4534,7 +4534,7 @@ mostrarPregunta();
 }
 </style>
 
-
+<script>
 // ==========================================
 // CONEXIÓN CON GOOGLE APPS SCRIPT
 // ==========================================
@@ -4544,6 +4544,7 @@ mostrarPregunta();
     "https://script.google.com/macros/s/AKfycbwbdDqU7y32y6qkl0ZVhtHX8vdR3Q7BBA2-cGcFFX-98Gwbb5ZfE8aFUlFl_hczhfAxqw/exec";
 
   const contenedor = document.getElementById("acciones-solidarias");
+  if (!contenedor) return;
 
   window.mostrarAccionesSolidarias = function (acciones) {
     contenedor.replaceChildren();
@@ -4611,11 +4612,6 @@ mostrarPregunta();
     return texto;
   }
 
-  window.onerror = function () {
-    contenedor.textContent =
-      "No se pudieron cargar las acciones. Intentá actualizar la página.";
-  };
-
   const script = document.createElement("script");
 
   script.src =
@@ -4629,6 +4625,7 @@ mostrarPregunta();
 
   document.body.appendChild(script);
 })();
+</script>
 
 </body>
 </html>
