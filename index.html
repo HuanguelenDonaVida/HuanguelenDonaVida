@@ -4427,6 +4427,113 @@ mostrarPregunta();
   });
 })();
 </script>
+    
+<!-- ==========================================
+     ❤️ GALERÍA: UNA VIDA EN ACCIÓN
+=========================================== -->
+
+<section id="galeria-una-vida" class="galeria-una-vida">
+  <div class="galeria-encabezado">
+    <span>❤️ Historias que inspiran</span>
+    <h2>Una vida en acción</h2>
+    <p>
+      Cada gesto solidario puede transformar una vida.
+      Conocé las acciones que ya forman parte de esta historia.
+    </p>
+  </div>
+
+  <div id="acciones-solidarias" class="acciones-solidarias">
+    <p class="galeria-cargando">Cargando acciones solidarias...</p>
+  </div>
+</section>
+
+<style>
+.galeria-una-vida {
+  padding: 55px 20px;
+  max-width: 1200px;
+  margin: auto;
+}
+
+.galeria-encabezado {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.galeria-encabezado span {
+  color: #a83255;
+  font-weight: 700;
+}
+
+.galeria-encabezado h2 {
+  font-size: 2rem;
+  color: #76243f;
+  margin: 10px 0;
+}
+
+.galeria-encabezado p {
+  color: #666;
+  max-width: 650px;
+  margin: auto;
+  line-height: 1.6;
+}
+
+.acciones-solidarias {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
+}
+
+.accion-solidaria {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(0,0,0,.09);
+  border: 1px solid #f0dce3;
+}
+
+.accion-solidaria img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  display: block;
+  background: #f5edf0;
+}
+
+.accion-contenido {
+  padding: 20px;
+}
+
+.accion-contenido h3 {
+  color: #76243f;
+  margin: 0 0 10px;
+}
+
+.accion-contenido p {
+  color: #555;
+  line-height: 1.5;
+}
+
+.accion-ubicacion,
+.accion-fecha {
+  font-size: .9rem;
+  color: #8b5267;
+}
+
+.galeria-cargando,
+.galeria-vacia {
+  text-align: center;
+  color: #777;
+  grid-column: 1 / -1;
+  padding: 25px;
+}
+
+@media (max-width: 600px) {
+  .galeria-una-vida {
+    padding: 35px 15px;
+  }
+}
+</style>
+
 
 </body>
 </html>
