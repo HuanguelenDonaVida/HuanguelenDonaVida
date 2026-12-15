@@ -348,6 +348,34 @@ textarea{min-height:100px;resize:vertical}.field{min-width:0}.formgrid{display:g
      </section>
     </div>
    </section>
+
+      <section class="panel" id="unaVidaPanel" style="margin-top:20px">
+       <div class="headerline">
+        <div>
+         <h2>❤️ Una vida en acción</h2>
+         <span class="muted small">Revisá las acciones solidarias enviadas desde el formulario y decidí cuáles publicar.</span>
+        </div>
+        <button class="btn secondary" type="button" id="refreshUnaVida">↻ Actualizar participaciones</button>
+       </div>
+       <div class="notice">
+        Este módulo se conecta con Google Apps Script. Ingresá la contraseña de administración configurada allí.
+        Es independiente del acceso de Supabase que usás para administrar el calendario.
+       </div>
+       <div style="width:100%;height:850px;min-height:650px;border:1px solid var(--borde);border-radius:14px;overflow:hidden;background:#fff">
+        <iframe
+         id="unaVidaFrame"
+         title="Administración de Una vida en acción"
+         src="https://script.google.com/macros/s/AKfycbwbdDqU7y32y6qkl0ZVhtHX8vdR3Q7BBA2-cGcFFX-98Gwbb5ZfE8aFUlFl_hczhfAxqw/exec?page=admin"
+         style="width:100%;height:100%;border:0"
+         loading="lazy"
+         referrerpolicy="strict-origin-when-cross-origin">
+        </iframe>
+       </div>
+       <p class="muted small" style="margin:10px 0 0">
+        Si el panel no aparece, verificá que hayas creado el archivo <strong>admin.html</strong> dentro del proyecto de Apps Script y publicado una nueva versión.
+       </p>
+      </section>
+
   </main>
   <script type="module">
    import { supabase } from './supabase-config.js';
