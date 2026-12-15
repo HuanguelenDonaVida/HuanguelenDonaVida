@@ -4535,5 +4535,100 @@ mostrarPregunta();
 </style>
 
 
+// ==========================================
+// CONEXIÓN CON GOOGLE APPS SCRIPT
+// ==========================================
+
+(function () {
+  const URL_APPS_SCRIPT =
+    "https://script.google.com/macros/s/AKfycbwbdDqU7y32y6qkl0ZVhtHX8vdR3Q7BBA2-cGcFFX-98Gwbb5ZfE8aFUlFl_hczhfAxqw/exec";
+
+  const contenedor = document.getElementById("acciones-solidarias");
+
+  window.mostrarAccionesSolidarias = function (acciones) {
+    contenedor.replaceChildren();
+
+    if (!acciones || acciones.length === 0) {
+      contenedor.innerHTML =
+        '<p class="galeria-vacia">Todavía no hay acciones publicadas. ¡Pronto habrá nuevas historias!</p>';
+      return;
+    }
+
+    acciones.forEach(function (accion) {
+      const tarjeta = document.createElement("article");
+      tarjeta.className = "accion-solidaria";
+
+      const contenido = document.createElement("div");
+      contenido.className = "accion-contenido";
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = accion.nombre || "Acción solidaria";
+
+      const descripcion = document.createElement("p");
+      descripcion.textContent = accion.accion || "";
+
+      const ubicacion = document.createElement("p");
+      ubicacion.className = "accion-ubicacion";
+      ubicacion.textContent = "📍 " + (accion.ubicacion || "");
+
+      const fecha = document.createElement("p");
+      fecha.className = "accion-fecha";
+      fecha.textContent = "📅 " + (accion.fecha || "");
+
+      contenido.append(titulo, descripcion, ubicacion, fecha);
+
+      if (accion.foto) {
+        const imagen = document.createElement("img");
+
+        imagen.src = obtenerEnlaceImagen(accion.foto);
+        imagen.alt = "Fotografía de una acción solidaria";
+        imagen.loading = "lazy";
+
+        imagen.onerror = function () {
+          imagen.remove();
+        };
+
+        tarjeta.appendChild(imagen);
+      }
+
+      tarjeta.appendChild(contenido);
+      contenedor.appendChild(tarjeta);
+    });
+  };
+
+  function obtenerEnlaceImagen(enlace) {
+    const texto = String(enlace || "").trim();
+
+    const coincidencia = texto.match(
+      /(?:\/d\/|id=)([a-zA-Z0-9_-]{20,})/
+    );
+
+    if (coincidencia && texto.includes("drive.google.com")) {
+      return "https://drive.google.com/uc?export=view&id=" +
+        coincidencia[1];
+    }
+
+    return texto;
+  }
+
+  window.onerror = function () {
+    contenedor.textContent =
+      "No se pudieron cargar las acciones. Intentá actualizar la página.";
+  };
+
+  const script = document.createElement("script");
+
+  script.src =
+    URL_APPS_SCRIPT +
+    "?action=mapa&callback=mostrarAccionesSolidarias";
+
+  script.onerror = function () {
+    contenedor.textContent =
+      "No se pudo conectar con el servidor de acciones solidarias.";
+  };
+
+  document.body.appendChild(script);
+})();
+
 </body>
 </html>
