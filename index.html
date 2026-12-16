@@ -2978,25 +2978,58 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) carg
     mapa = L.map("mapa-mundial", { scrollWheelZoom: false }).setView([20, 0], 2);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap contributors", maxZoom: 18 }).addTo(mapa);
   }
-  function ficha(a) {
-    const el = document.createElement("article");
-    const agregar = (tipo, texto) => { const n = document.createElement(tipo); n.textContent = texto; el.appendChild(n); };
-    if (a.foto && a.autorizacion === true) {
-      const img = document.createElement("img");
-      const id = String(a.foto).match(/drive\.google\.com.*?(?:\/d\/|id=)([\w-]{20,})/);
-      img.referrerPolicy = "no-referrer";
-      img.alt = "Fotografía autorizada";
-      img.onerror = () => img.remove();
-      img.src = id ? "https://drive.google.com/thumbnail?sz=w800&id=" + id[1] : a.foto;
-      el.appendChild(img);
-    }
-    agregar("h3", a.nombre || "Acción solidaria");
-    agregar("p", a.accion || "");
-    const lugar = a.ubicacion || [a.localidad, a.pais].filter(Boolean).join(", ");
-    if (lugar) agregar("p", "📍 " + lugar);
-    if (a.fecha) agregar("p", "📅 " + a.fecha);
-    return el;
+
+function ficha(a) {
+  const el = document.createElement("article");
+  el.className = "tarjeta";
+
+  // FOTO ARRIBA
+  if (a.foto && a.autorizacion === true) {
+    const img = document.createElement("img");
+
+    const id = String(a.foto).match(
+      /(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]{10,})/
+    );
+
+    img.alt = "Fotografía de la acción solidaria";
+    img.loading = "lazy";
+    img.referrerPolicy = "no-referrer";
+    img.style.width = "100%";
+    img.style.maxHeight = "220px";
+    img.style.objectFit = "cover";
+    img.style.borderRadius = "12px";
+    img.style.marginBottom = "12px";
+
+    img.src = id
+      ? "https://drive.google.com/thumbnail?id=" + id[1] + "&sz=w1000"
+      : a.foto;
+
+    img.onerror = () => img.remove();
+    el.appendChild(img);
   }
+
+  const titulo = document.createElement("h3");
+  titulo.textContent = a.nombre || "Acción solidaria";
+  el.appendChild(titulo);
+
+  const accion = document.createElement("p");
+  accion.textContent = a.accion || "";
+  el.appendChild(accion);
+
+  const lugar = document.createElement("p");
+  lugar.textContent = "📍 " +
+    (a.ubicacion || [a.localidad, a.pais].filter(Boolean).join(", "));
+  el.appendChild(lugar);
+
+  if (a.fecha) {
+    const fecha = document.createElement("p");
+    fecha.textContent = "📅 " + a.fecha;
+    el.appendChild(fecha);
+  }
+
+  return el;
+}
+
   const fallo = () => { estado.textContent = "No se pudieron cargar las historias. Intentá más tarde."; };
   const espera = setTimeout(fallo, 30000);
   window.recibirHistorias = datos => {
