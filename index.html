@@ -2980,32 +2980,30 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) carg
   }
 
 
+
 function ficha(a) {
   const el = document.createElement("article");
   el.className = "tarjeta";
 
   // FOTOGRAFÍAS DE GOOGLE DRIVE
   if (a.foto) {
-    const enlaces = String(a.foto).split(",");
-    const ids = [];
+    const enlaces = String(a.foto)
+      .split(/[\n,]+/)
+      .map(enlace => enlace.trim())
+      .filter(Boolean);
 
     enlaces.forEach(enlace => {
-      const coincidencia = enlace.trim().match(
-        /(?:[?&]id=|\/d\/)([a-zA-Z0-9_-]{10,})/
-      );
+      const coincidencia =
+        enlace.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
+        enlace.match(/\/d\/([a-zA-Z0-9_-]+)/);
 
-      if (coincidencia && !ids.includes(coincidencia[1])) {
-        ids.push(coincidencia[1]);
-      }
-    });
+      if (!coincidencia) return;
 
-    ids.forEach(id => {
+      const id = coincidencia[1];
       const img = document.createElement("img");
 
       img.alt = "Fotografía de la acción solidaria";
       img.loading = "lazy";
-      img.referrerPolicy = "no-referrer";
-
       img.style.width = "100%";
       img.style.maxHeight = "220px";
       img.style.objectFit = "cover";
@@ -3013,13 +3011,15 @@ function ficha(a) {
       img.style.marginBottom = "12px";
 
       img.src =
-        "https://drive.google.com/thumbnail?id=" +
-        encodeURIComponent(id) +
-        "&sz=w1000";
+        "https://drive.google.com/uc?export=view&id=" +
+        encodeURIComponent(id);
 
       img.onerror = () => {
-        console.error("No se pudo cargar la imagen de Drive:", id);
-        img.remove();
+        img.src =
+          "https://drive.google.com/thumbnail?id=" +
+          encodeURIComponent(id) + "&sz=w1000";
+
+        img.onerror = () => img.remove();
       };
 
       el.appendChild(img);
