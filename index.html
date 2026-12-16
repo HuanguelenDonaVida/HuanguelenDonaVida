@@ -2987,13 +2987,15 @@ function ficha(a) {
   if (a.foto) {
     const enlace = String(a.foto).trim();
 
-    const coincidencia = enlace.match(
-      /[?&]id=([^&]+)/
-    ) || enlace.match(
-      /\/file\/d\/([^/]+)/
-    );
+const coincidencia = enlace.match(
+  /\/d\/([a-zA-Z0-9_-]+)/
+) || enlace.match(
+  /[?&]id=([a-zA-Z0-9_-]+)/
+);
 
-    const id = coincidencia ? coincidencia[1] : null;
+const id = coincidencia ? coincidencia[1] : null;
+
+
 
     if (id) {
       const img = document.createElement("img");
