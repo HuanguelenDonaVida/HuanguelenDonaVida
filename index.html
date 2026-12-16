@@ -2983,29 +2983,42 @@ function ficha(a) {
   const el = document.createElement("article");
   el.className = "tarjeta";
 
-  // FOTO ARRIBA
-  if (a.foto && a.autorizacion === true) {
-    const img = document.createElement("img");
+  // FOTOGRAFÍA DE GOOGLE DRIVE
+  if (a.foto) {
+    const enlace = String(a.foto).trim();
 
-    const id = String(a.foto).match(
-      /(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]{10,})/
+    const coincidencia = enlace.match(
+      /[?&]id=([^&]+)/
+    ) || enlace.match(
+      /\/file\/d\/([^/]+)/
     );
 
-    img.alt = "Fotografía de la acción solidaria";
-    img.loading = "lazy";
-    img.referrerPolicy = "no-referrer";
-    img.style.width = "100%";
-    img.style.maxHeight = "220px";
-    img.style.objectFit = "cover";
-    img.style.borderRadius = "12px";
-    img.style.marginBottom = "12px";
+    const id = coincidencia ? coincidencia[1] : null;
 
-    img.src = id
-      ? "https://drive.google.com/thumbnail?id=" + id[1] + "&sz=w1000"
-      : a.foto;
+    if (id) {
+      const img = document.createElement("img");
 
-    img.onerror = () => img.remove();
-    el.appendChild(img);
+      img.alt = "Fotografía de la acción solidaria";
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+
+      img.style.width = "100%";
+      img.style.maxHeight = "220px";
+      img.style.objectFit = "cover";
+      img.style.borderRadius = "12px";
+      img.style.marginBottom = "12px";
+
+      img.src =
+        "https://drive.google.com/thumbnail?id=" +
+        encodeURIComponent(id) +
+        "&sz=w1000";
+
+      img.onerror = () => {
+        img.alt = "No se pudo cargar la fotografía";
+      };
+
+      el.appendChild(img);
+    }
   }
 
   const titulo = document.createElement("h3");
@@ -3018,7 +3031,8 @@ function ficha(a) {
 
   const lugar = document.createElement("p");
   lugar.textContent = "📍 " +
-    (a.ubicacion || [a.localidad, a.pais].filter(Boolean).join(", "));
+    (a.ubicacion ||
+      [a.localidad, a.pais].filter(Boolean).join(", "));
   el.appendChild(lugar);
 
   if (a.fecha) {
