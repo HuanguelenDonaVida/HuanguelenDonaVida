@@ -2979,25 +2979,27 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) carg
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap contributors", maxZoom: 18 }).addTo(mapa);
   }
 
+
 function ficha(a) {
   const el = document.createElement("article");
   el.className = "tarjeta";
 
-  // FOTOGRAFÍA DE GOOGLE DRIVE
+  // FOTOGRAFÍAS DE GOOGLE DRIVE
   if (a.foto) {
-    const enlace = String(a.foto).trim();
+    const enlaces = String(a.foto).split(",");
+    const ids = [];
 
-const coincidencia = enlace.match(
-  /\/d\/([a-zA-Z0-9_-]+)/
-) || enlace.match(
-  /[?&]id=([a-zA-Z0-9_-]+)/
-);
+    enlaces.forEach(enlace => {
+      const coincidencia = enlace.trim().match(
+        /(?:[?&]id=|\/d\/)([a-zA-Z0-9_-]{10,})/
+      );
 
-const id = coincidencia ? coincidencia[1] : null;
+      if (coincidencia && !ids.includes(coincidencia[1])) {
+        ids.push(coincidencia[1]);
+      }
+    });
 
-
-
-    if (id) {
+    ids.forEach(id => {
       const img = document.createElement("img");
 
       img.alt = "Fotografía de la acción solidaria";
@@ -3016,11 +3018,12 @@ const id = coincidencia ? coincidencia[1] : null;
         "&sz=w1000";
 
       img.onerror = () => {
-        img.alt = "No se pudo cargar la fotografía";
+        console.error("No se pudo cargar la imagen de Drive:", id);
+        img.remove();
       };
 
       el.appendChild(img);
-    }
+    });
   }
 
   const titulo = document.createElement("h3");
@@ -3045,6 +3048,7 @@ const id = coincidencia ? coincidencia[1] : null;
 
   return el;
 }
+
 
   const fallo = () => { estado.textContent = "No se pudieron cargar las historias. Intentá más tarde."; };
   const espera = setTimeout(fallo, 30000);
