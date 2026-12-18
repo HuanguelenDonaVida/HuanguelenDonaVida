@@ -2958,193 +2958,315 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) carg
 
 </section>
 
-<section id="historias">
+<section id="historias" class="seccion-historias">
   <span class="subtitulo">Historias que inspiran</span>
   <h2>Una vida en acción</h2>
-  <p>Cada punto representa una historia real de solidaridad.</p>
-  <div id="mapa-mundial"></div>
-  <p id="estado-historias" aria-live="polite">Cargando historias...</p>
+  <p>Cada marcador muestra una acción solidaria compartida por la comunidad.</p>
+
+  <div id="mapa-mundial" aria-label="Mapa de acciones solidarias"></div>
+  <p id="estado-historias" class="estado-historias" role="status" aria-live="polite">Cargando acciones solidarias...</p>
   <div class="historias" id="lista-historias"></div>
 </section>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  #historias.seccion-historias { text-align: center; }
+  #historias #mapa-mundial {
+    width: 100%; height: 440px; min-height: 320px; margin: 22px 0;
+    border-radius: 18px; overflow: hidden; z-index: 1;
+    border: 1px solid rgba(190, 145, 55, .35);
+  }
+  #historias .estado-historias { min-height: 1.5em; margin: 12px 0; }
+  #historias .historias {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 18px; margin-top: 22px; text-align: left;
+  }
+  #historias .historia-tarjeta {
+    min-width: 0; padding: 16px; border-radius: 16px;
+    background: var(--blanco, #fff); border: 1px solid rgba(120, 90, 150, .18);
+    box-shadow: 0 5px 18px rgba(35, 20, 50, .08); overflow: hidden;
+  }
+  #historias .historia-fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  #historias .historia-fotos:empty { display: none; }
+  #historias .historia-fotos img, #historias .leaflet-popup-content .historia-fotos img {
+    display: block; width: 100%; height: 150px; max-height: 190px; object-fit: cover;
+    border-radius: 10px; background: #f1edf5;
+  }
+  #historias .historia-tarjeta h3 { margin: 6px 0 10px; }
+  #historias .historia-dato { margin: 7px 0; overflow-wrap: anywhere; }
+  #historias .pin-dorado-wrap { background: transparent; border: 0; }
+  #historias .pin-dorado {
+    display: block; width: 25px; height: 25px; position: relative;
+    background: #d6a62e; border: 3px solid #fff; border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg); box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+  #historias .pin-dorado::after {
+    content: ""; position: absolute; width: 7px; height: 7px; left: 6px; top: 6px;
+    background: #fff7df; border-radius: 50%;
+  }
+  #historias .leaflet-popup-content-wrapper { border-radius: 14px; }
+  #historias .leaflet-popup-content { width: min(270px, calc(100vw - 90px)) !important; margin: 12px; }
+  #historias .leaflet-popup-content .historia-tarjeta { padding: 0; border: 0; box-shadow: none; }
+  #historias .leaflet-popup-content .historia-fotos { grid-template-columns: 1fr; }
+  #historias .leaflet-popup-content .historia-fotos img { height: auto; max-height: 190px; }
+  @media (max-width: 600px) {
+    #historias #mapa-mundial { height: 360px; border-radius: 12px; }
+    #historias .historias { grid-template-columns: 1fr; }
+  }
+</style>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (() => {
   "use strict";
 
   const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbzIb65VeLrW8y9nJPDdQUOdTPxdB_52OpiXh07TpGmSdzFRYp_ppr9HY35T7CwEvUt8Bg/exec";
+  const contenedorMapa = document.getElementById("mapa-mundial");
   const estado = document.getElementById("estado-historias");
   const lista = document.getElementById("lista-historias");
+  if (!contenedorMapa || !estado || !lista) return;
 
-  if (!estado || !lista) return;
-
-  // Inicialización del mapa
   let mapa = null;
-  if (window.L && document.getElementById("mapa-mundial")) {
-    mapa = L.map("mapa-mundial", {
-      scrollWheelZoom: false
-    }).setView([20, 0], 2);
+  const marcadores = [];
+  let scriptDatos = null;
+  let temporizador = null;
+  const callbackNombre = "recibirHistoriasHuanguelen";
 
+  function texto(valor) {
+    if (valor === null || valor === undefined) return "";
+    return String(valor).trim();
+  }
+
+  function primerValor(objeto, claves) {
+    for (const clave of claves) {
+      const valor = objeto && objeto[clave];
+      if (valor !== null && valor !== undefined && texto(valor) !== "") return valor;
+    }
+    return "";
+  }
+
+  function valorVerdadero(valor) {
+    if (valor === true || valor === 1) return true;
+    const normalizado = texto(valor).toLocaleLowerCase("es-AR");
+    return ["true", "1", "si", "sí", "yes", "autorizado", "autorizada", "aprobado", "aprobada"].includes(normalizado);
+  }
+
+  // El endpoint público debería devolver únicamente registros aprobados y autorizados.
+  // Esta comprobación adicional excluye registros que indiquen expresamente lo contrario.
+  function esPublicable(item) {
+    const autorizacion = primerValor(item, ["autorizacion", "autorización", "permiso", "consentimiento"]);
+    if (autorizacion !== "" && !valorVerdadero(autorizacion)) return false;
+
+    const estadoRevision = primerValor(item, ["estado", "Estado", "aprobacion", "aprobación", "estado_publicacion", "estadoPublicacion"]);
+    if (estadoRevision !== "") {
+      const estadoNormalizado = texto(estadoRevision).toLocaleLowerCase("es-AR");
+      if (!["aprobada", "aprobado", "publicada", "publicado", "approved", "publicar"].includes(estadoNormalizado)) return false;
+    }
+    return true;
+  }
+
+  // Acepta uno o varios enlaces de Drive, IDs sueltos o URLs de imágenes externas.
+  function obtenerFotos(item) {
+    let origen = primerValor(item, ["foto", "fotos", "imagen", "imagenes", "imágenes", "url_foto", "archivo"]);
+    if (!origen) return [];
+    if (Array.isArray(origen)) return origen.flatMap(valor => separarFoto(valor));
+    const comoTexto = texto(origen);
+    if ((comoTexto.startsWith("[") && comoTexto.endsWith("]"))) {
+      try {
+        const listaFotos = JSON.parse(comoTexto);
+        if (Array.isArray(listaFotos)) return listaFotos.flatMap(valor => separarFoto(valor));
+      } catch (_) { /* Si no es JSON válido, se procesa como texto normal. */ }
+    }
+    return separarFoto(comoTexto);
+  }
+
+  function separarFoto(valor) {
+    if (!valor) return [];
+    if (typeof valor !== "string") valor = String(valor);
+    return valor.split(/[\n\r,;]+/).map(parte => parte.trim()).filter(Boolean).map(enlace => {
+      const id = (enlace.match(/[?&]id=([a-zA-Z0-9_-]+)/) || enlace.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || enlace.match(/\/d\/([a-zA-Z0-9_-]+)/));
+      if (id) return { tipo: "drive", id: id[1] };
+      if (/^[a-zA-Z0-9_-]{20,}$/.test(enlace)) return { tipo: "drive", id: enlace };
+      if (/^https?:\/\//i.test(enlace)) return { tipo: "url", url: enlace };
+      return null;
+    }).filter(Boolean);
+  }
+
+  function crearImagen(foto, alCargar) {
+    const img = document.createElement("img");
+    img.alt = "Fotografía de una acción solidaria";
+    img.loading = "lazy";
+    img.referrerPolicy = "no-referrer";
+
+    const fuentes = foto.tipo === "drive"
+      ? [
+          "https://drive.google.com/thumbnail?id=" + encodeURIComponent(foto.id) + "&sz=w1200",
+          "https://lh3.googleusercontent.com/d/" + encodeURIComponent(foto.id) + "=w1200",
+          "https://drive.google.com/uc?export=view&id=" + encodeURIComponent(foto.id)
+        ]
+      : [foto.url];
+
+    let intento = 0;
+    img.onload = () => { if (typeof alCargar === "function") alCargar(); };
+    img.onerror = () => {
+      intento += 1;
+      if (intento < fuentes.length) img.src = fuentes[intento];
+      else img.remove();
+    };
+    img.src = fuentes[0];
+    return img;
+  }
+
+  function crearFicha(item, alCargarImagen) {
+    const tarjeta = document.createElement("article");
+    tarjeta.className = "historia-tarjeta";
+
+    const fotos = document.createElement("div");
+    fotos.className = "historia-fotos";
+    obtenerFotos(item).forEach(foto => fotos.appendChild(crearImagen(foto, alCargarImagen)));
+    tarjeta.appendChild(fotos);
+
+    const nombre = primerValor(item, ["nombre", "persona", "grupo", "nombre_grupo", "nombreGrupo"]) || "Acción solidaria";
+    const accion = primerValor(item, ["accion", "acción", "descripcion", "descripción", "historia", "actividad"]);
+    const ubicacion = primerValor(item, ["ubicacion", "ubicación", "lugar", "localidad"]) ||
+      [primerValor(item, ["localidad", "ciudad"]), primerValor(item, ["pais", "país", "provincia"])].filter(Boolean).join(", ");
+    const fecha = primerValor(item, ["fecha", "fecha_publicacion", "fechaPublicacion", "timestamp"]);
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = nombre;
+    tarjeta.appendChild(titulo);
+
+    if (accion) {
+      const parrafo = document.createElement("p");
+      parrafo.className = "historia-dato";
+      parrafo.textContent = accion;
+      tarjeta.appendChild(parrafo);
+    }
+    if (ubicacion) {
+      const parrafo = document.createElement("p");
+      parrafo.className = "historia-dato";
+      parrafo.textContent = "📍 " + ubicacion;
+      tarjeta.appendChild(parrafo);
+    }
+    if (fecha) {
+      const parrafo = document.createElement("p");
+      parrafo.className = "historia-dato";
+      parrafo.textContent = "📅 " + fecha;
+      tarjeta.appendChild(parrafo);
+    }
+    return tarjeta;
+  }
+
+  function inicializarMapa() {
+    if (!window.L) throw new Error("No se pudo cargar Leaflet para mostrar el mapa.");
+    if (mapa) return;
+    mapa = L.map(contenedorMapa, { scrollWheelZoom: false }).setView([-34.6, -58.4], 3);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 18
     }).addTo(mapa);
   }
 
-  // Extrae identificadores de Google Drive.
-  // Acepta enlaces ?id=..., /d/..., /file/d/... e IDs sueltos.
-  function idsDeDrive(campo) {
-    if (!campo) return [];
-
-    return [...new Set(
-      String(campo)
-        .split(/[\n,;\s]+/)
-        .map(valor => valor.trim())
-        .filter(Boolean)
-        .map(enlace => {
-          const coincidencia =
-            enlace.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
-            enlace.match(/\/d\/([a-zA-Z0-9_-]+)/) ||
-            (/^[a-zA-Z0-9_-]{20,}$/.test(enlace) ? [null, enlace] : null);
-
-          return coincidencia ? coincidencia[1] : null;
-        })
-        .filter(Boolean)
-    )];
+  function coordenadas(item) {
+    const valorLatitud = primerValor(item, ["latitud", "latitude", "lat", "gps_latitud"]);
+    const valorLongitud = primerValor(item, ["longitud", "longitude", "lng", "lon", "gps_longitud"]);
+    if (valorLatitud === "" || valorLongitud === "") return null;
+    const latitud = Number(valorLatitud);
+    const longitud = Number(valorLongitud);
+    if (!Number.isFinite(latitud) || !Number.isFinite(longitud)) return null;
+    if (latitud < -90 || latitud > 90 || longitud < -180 || longitud > 180) return null;
+    return [latitud, longitud];
   }
 
-  // Crea una tarjeta para la lista o para el popup del mapa.
-function ficha(a, alCargarImagen) {
-  const el = document.createElement("article");
-  el.className = "tarjeta";
+  function dibujarAcciones(datos) {
+    lista.replaceChildren();
+    marcadores.forEach(marcador => marcador.remove());
+    marcadores.length = 0;
 
-  // FOTOGRAFÍAS DE GOOGLE DRIVE
-  if (a.foto) {
-    String(a.foto)
-      .split(/[\n,;\s]+/)
-      .map(enlace => enlace.trim())
-      .filter(Boolean)
-      .forEach(enlace => {
-        // Acepta: ?id=XXX, /d/XXX, o directamente el ID suelto
-        const coincidencia =
-          enlace.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
-          enlace.match(/\/d\/([a-zA-Z0-9_-]+)/) ||
-          (/^[a-zA-Z0-9_-]{20,}$/.test(enlace) ? [null, enlace] : null);
-        if (!coincidencia) return;
+    const publicables = datos.filter(item => item && typeof item === "object" && esPublicable(item));
+    const puntos = [];
 
-        const id = encodeURIComponent(coincidencia[1]);
-        const fuentes = [
-          `https://drive.google.com/thumbnail?id=${id}&sz=w1000`,
-          `https://lh3.googleusercontent.com/d/${id}=w1000`,
-          `https://drive.google.com/uc?export=view&id=${id}`
-        ];
-        let intento = 0;
+    publicables.forEach(item => {
+      lista.appendChild(crearFicha(item));
+      const posicion = coordenadas(item);
+      if (!posicion || !mapa) return;
 
-        const img = document.createElement("img");
-        img.alt = "Fotografía de la acción solidaria";
-        img.referrerPolicy = "no-referrer";
-        img.style.cssText =
-          "width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:12px;display:block;";
-
-        img.onload = () => { if (alCargarImagen) alCargarImagen(); };
-        img.onerror = () => {
-          intento++;
-          if (intento < fuentes.length) img.src = fuentes[intento];
-          else img.remove();
-        };
-
-        img.src = fuentes[0];
-        el.appendChild(img);
+      const icono = L.divIcon({
+        className: "pin-dorado-wrap",
+        html: '<span class="pin-dorado" aria-hidden="true"></span>',
+        iconSize: [31, 36],
+        iconAnchor: [12, 30],
+        popupAnchor: [0, -28]
       });
+
+      const marcador = L.marker(posicion, { icon: icono }).addTo(mapa);
+      const fichaPopup = crearFicha(item, () => {
+        const popup = marcador.getPopup();
+        if (popup && popup.isOpen()) popup.update();
+      });
+      marcador.bindPopup(fichaPopup, { maxWidth: 310, minWidth: 220, autoPan: true });
+      marcadores.push(marcador);
+      puntos.push(posicion);
+    });
+
+    estado.textContent = publicables.length
+      ? "Acciones publicadas: " + publicables.length
+      : "Todavía no hay acciones aprobadas y autorizadas para mostrar.";
+
+    window.setTimeout(() => {
+      if (!mapa) return;
+      mapa.invalidateSize();
+      if (puntos.length === 1) mapa.setView(puntos[0], 8);
+      else if (puntos.length > 1) mapa.fitBounds(puntos, { padding: [28, 28], maxZoom: 8 });
+    }, 150);
   }
 
-  const titulo = document.createElement("h3");
-  titulo.textContent = a.nombre || "Acción solidaria";
-  el.appendChild(titulo);
-
-  const accion = document.createElement("p");
-  accion.textContent = a.accion || "";
-  el.appendChild(accion);
-
-  const lugar = document.createElement("p");
-  lugar.textContent = "📍 " +
-    (a.ubicacion || [a.localidad, a.pais].filter(Boolean).join(", "));
-  el.appendChild(lugar);
-
-  if (a.fecha) {
-    const fecha = document.createElement("p");
-    fecha.textContent = "📅 " + a.fecha;
-    el.appendChild(fecha);
+  function mostrarError(mensaje) {
+    estado.textContent = mensaje || "No se pudieron cargar las acciones. Revisá la conexión e intentá nuevamente.";
   }
 
-  return el;
-}
-  function mostrarError() {
-    estado.textContent = "No se pudieron cargar las historias. Intentá más tarde.";
-  }
+  window[callbackNombre] = respuesta => {
+    if (temporizador) window.clearTimeout(temporizador);
+    if (scriptDatos) scriptDatos.remove();
 
-  const espera = window.setTimeout(mostrarError, 30000);
-
-  // Esta función la llama Google Apps Script mediante JSONP.
-  window.recibirHistorias = datos => {
-    window.clearTimeout(espera);
-
+    let datos = respuesta;
+    if (respuesta && !Array.isArray(respuesta)) {
+      datos = respuesta.datos || respuesta.data || respuesta.registros || respuesta.items || respuesta.acciones;
+    }
     if (!Array.isArray(datos)) {
-      mostrarError();
+      mostrarError("La conexión respondió, pero los datos recibidos no tienen el formato esperado.");
+      console.error("Respuesta inesperada de Apps Script:", respuesta);
       return;
     }
 
-    lista.replaceChildren();
-
-    datos.forEach((a, i) => {
-      lista.appendChild(ficha(a));
-
-      const lat = Number(a.latitud);
-      const lng = Number(a.longitud);
-      const coordenadasValidas =
-        a.latitud !== "" && a.longitud !== "" &&
-        a.latitud != null && a.longitud != null &&
-        Number.isFinite(lat) && Number.isFinite(lng);
-
-      if (mapa && coordenadasValidas) {
-        const icono = L.divIcon({
-          className: "",
-          html: "📍",
-          iconSize: [30, 35],
-          iconAnchor: [8, 20]
-        });
-
-        const marcador = L.marker(
-          [lat + i * 0.0007, lng + i * 0.0007],
-          { icon: icono }
-        ).addTo(mapa);
-
-    const marcador = L.marker([lat + i * 0.0007, lng + i * 0.0007], { icon: icono }).addTo(mapa);
-marcador.bindPopup(ficha(a, () => marcador.getPopup() && marcador.getPopup().update()), { minWidth: 240 });
-      }
-    });
-
-    estado.textContent = datos.length
-      ? "Acciones publicadas: " + datos.length
-      : "Todavía no hay acciones publicadas.";
-
-    if (mapa) {
-      window.setTimeout(() => mapa.invalidateSize(), 100);
+    try {
+      inicializarMapa();
+      dibujarAcciones(datos);
+    } catch (error) {
+      console.error("Error al mostrar Una vida en acción:", error);
+      mostrarError("Los datos llegaron, pero no se pudo mostrar el mapa. Revisá que Leaflet esté cargado.");
     }
   };
 
-  // Carga los datos sin modificar el resto de la página.
-  const scriptDatos = document.createElement("script");
+  temporizador = window.setTimeout(() => {
+    mostrarError("La carga está tardando demasiado. Revisá que Apps Script esté publicado y disponible para el sitio.");
+    if (scriptDatos) scriptDatos.remove();
+  }, 25000);
+
+  scriptDatos = document.createElement("script");
   scriptDatos.onerror = () => {
-    window.clearTimeout(espera);
-    mostrarError();
+    if (temporizador) window.clearTimeout(temporizador);
+    mostrarError("No se pudo conectar con Apps Script. Revisá la URL y los permisos de implementación.");
   };
-  scriptDatos.src = URL_APPS_SCRIPT +
-    "?action=mapa&callback=recibirHistorias&_=" + Date.now();
+  scriptDatos.src = URL_APPS_SCRIPT + "?action=mapa&callback=" + callbackNombre + "&_=" + Date.now();
   document.body.appendChild(scriptDatos);
+
+  window.addEventListener("resize", () => {
+    if (mapa) window.setTimeout(() => mapa.invalidateSize(), 100);
+  });
 })();
 </script>
+
+
 </main>
 
 <footer>
