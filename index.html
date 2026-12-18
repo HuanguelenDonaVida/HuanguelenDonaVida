@@ -2966,115 +2966,189 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) carg
   <p id="estado-historias" aria-live="polite">Cargando historias...</p>
   <div class="historias" id="lista-historias"></div>
 </section>
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (() => {
+  "use strict";
+
   const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbzIb65VeLrW8y9nJPDdQUOdTPxdB_52OpiXh07TpGmSdzFRYp_ppr9HY35T7CwEvUt8Bg/exec";
   const estado = document.getElementById("estado-historias");
   const lista = document.getElementById("lista-historias");
+
+  if (!estado || !lista) return;
+
+  // Inicialización del mapa
   let mapa = null;
-  if (window.L) {
-    mapa = L.map("mapa-mundial", { scrollWheelZoom: false }).setView([20, 0], 2);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap contributors", maxZoom: 18 }).addTo(mapa);
+  if (window.L && document.getElementById("mapa-mundial")) {
+    mapa = L.map("mapa-mundial", {
+      scrollWheelZoom: false
+    }).setView([20, 0], 2);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 18
+    }).addTo(mapa);
   }
 
+  // Extrae identificadores de Google Drive.
+  // Acepta enlaces ?id=..., /d/..., /file/d/... e IDs sueltos.
+  function idsDeDrive(campo) {
+    if (!campo) return [];
 
+    return [...new Set(
+      String(campo)
+        .split(/[\n,;\s]+/)
+        .map(valor => valor.trim())
+        .filter(Boolean)
+        .map(enlace => {
+          const coincidencia =
+            enlace.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
+            enlace.match(/\/d\/([a-zA-Z0-9_-]+)/) ||
+            (/^[a-zA-Z0-9_-]{20,}$/.test(enlace) ? [null, enlace] : null);
 
-function ficha(a) {
-  const el = document.createElement("article");
-  el.className = "tarjeta";
+          return coincidencia ? coincidencia[1] : null;
+        })
+        .filter(Boolean)
+    )];
+  }
 
-  // FOTOGRAFÍAS DE GOOGLE DRIVE
-  if (a.foto) {
-    const enlaces = String(a.foto)
-      .split(/[\n,]+/)
-      .map(enlace => enlace.trim())
-      .filter(Boolean);
+  // Crea una tarjeta para la lista o para el popup del mapa.
+  function ficha(a, alCargarImagen) {
+    const el = document.createElement("article");
+    el.className = "tarjeta";
 
-    enlaces.forEach(enlace => {
-      const coincidencia =
-        enlace.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
-        enlace.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    idsDeDrive(a.foto).forEach(idCrudo => {
+      const id = encodeURIComponent(idCrudo);
+      const fuentes = [
+        `https://drive.google.com/thumbnail?id=${id}&sz=w1000`,
+        `https://lh3.googleusercontent.com/d/${id}=w1000`,
+        `https://drive.google.com/uc?export=view&id=${id}`
+      ];
 
-      if (!coincidencia) return;
-
-      const id = coincidencia[1];
+      let intento = 0;
       const img = document.createElement("img");
-
       img.alt = "Fotografía de la acción solidaria";
       img.loading = "lazy";
-      img.style.width = "100%";
-      img.style.maxHeight = "220px";
-      img.style.objectFit = "cover";
-      img.style.borderRadius = "12px";
-      img.style.marginBottom = "12px";
+      img.referrerPolicy = "no-referrer";
+      img.style.cssText = "width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:12px;display:block;";
 
-      img.src =
-        "https://drive.google.com/uc?export=view&id=" +
-        encodeURIComponent(id);
-
-      img.onerror = () => {
-        img.src =
-          "https://drive.google.com/thumbnail?id=" +
-          encodeURIComponent(id) + "&sz=w1000";
-
-        img.onerror = () => img.remove();
+      img.onload = () => {
+        if (typeof alCargarImagen === "function") alCargarImagen();
       };
 
+      img.onerror = () => {
+        intento += 1;
+        if (intento < fuentes.length) {
+          img.src = fuentes[intento];
+        } else {
+          img.remove();
+        }
+      };
+
+      img.src = fuentes[0];
       el.appendChild(img);
     });
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = a.nombre || "Acción solidaria";
+    el.appendChild(titulo);
+
+    if (a.accion) {
+      const accion = document.createElement("p");
+      accion.textContent = a.accion;
+      el.appendChild(accion);
+    }
+
+    const textoLugar = a.ubicacion ||
+      [a.localidad, a.pais].filter(Boolean).join(", ");
+
+    if (textoLugar) {
+      const lugar = document.createElement("p");
+      lugar.textContent = "📍 " + textoLugar;
+      el.appendChild(lugar);
+    }
+
+    if (a.fecha) {
+      const fecha = document.createElement("p");
+      fecha.textContent = "📅 " + a.fecha;
+      el.appendChild(fecha);
+    }
+
+    return el;
   }
 
-  const titulo = document.createElement("h3");
-  titulo.textContent = a.nombre || "Acción solidaria";
-  el.appendChild(titulo);
-
-  const accion = document.createElement("p");
-  accion.textContent = a.accion || "";
-  el.appendChild(accion);
-
-  const lugar = document.createElement("p");
-  lugar.textContent = "📍 " +
-    (a.ubicacion ||
-      [a.localidad, a.pais].filter(Boolean).join(", "));
-  el.appendChild(lugar);
-
-  if (a.fecha) {
-    const fecha = document.createElement("p");
-    fecha.textContent = "📅 " + a.fecha;
-    el.appendChild(fecha);
+  function mostrarError() {
+    estado.textContent = "No se pudieron cargar las historias. Intentá más tarde.";
   }
 
-  return el;
-}
+  const espera = window.setTimeout(mostrarError, 30000);
 
-
-  const fallo = () => { estado.textContent = "No se pudieron cargar las historias. Intentá más tarde."; };
-  const espera = setTimeout(fallo, 30000);
+  // Esta función la llama Google Apps Script mediante JSONP.
   window.recibirHistorias = datos => {
-    clearTimeout(espera);
-    if (!Array.isArray(datos)) return fallo();
+    window.clearTimeout(espera);
+
+    if (!Array.isArray(datos)) {
+      mostrarError();
+      return;
+    }
+
     lista.replaceChildren();
+
     datos.forEach((a, i) => {
-      const tarjeta = ficha(a);
-      tarjeta.className = "tarjeta";
-      lista.appendChild(tarjeta);
-      const lat = Number(a.latitud), lng = Number(a.longitud);
-      if (mapa && a.latitud && a.longitud && Number.isFinite(lat) && Number.isFinite(lng)) {
-        const icono = L.divIcon({ className: "", html: "📍", iconSize: [30, 35], iconAnchor: [8, 20] });
-        L.marker([lat + i * 0.0007, lng + i * 0.0007], { icon: icono }).addTo(mapa).bindPopup(ficha(a));
+      lista.appendChild(ficha(a));
+
+      const lat = Number(a.latitud);
+      const lng = Number(a.longitud);
+      const coordenadasValidas =
+        a.latitud !== "" && a.longitud !== "" &&
+        a.latitud != null && a.longitud != null &&
+        Number.isFinite(lat) && Number.isFinite(lng);
+
+      if (mapa && coordenadasValidas) {
+        const icono = L.divIcon({
+          className: "",
+          html: "📍",
+          iconSize: [30, 35],
+          iconAnchor: [8, 20]
+        });
+
+        const marcador = L.marker(
+          [lat + i * 0.0007, lng + i * 0.0007],
+          { icon: icono }
+        ).addTo(mapa);
+
+        marcador.bindPopup(
+          ficha(a, () => {
+            const popup = marcador.getPopup();
+            if (popup && popup.isOpen()) popup.update();
+          }),
+          { minWidth: 240, maxWidth: 300 }
+        );
       }
     });
-    estado.textContent = datos.length ? "Acciones publicadas: " + datos.length : "Todavía no hay acciones publicadas.";
+
+    estado.textContent = datos.length
+      ? "Acciones publicadas: " + datos.length
+      : "Todavía no hay acciones publicadas.";
+
+    if (mapa) {
+      window.setTimeout(() => mapa.invalidateSize(), 100);
+    }
   };
-  const s = document.createElement("script");
-  s.onerror = () => { clearTimeout(espera); fallo(); };
-  s.src = URL_APPS_SCRIPT + "?action=mapa&callback=recibirHistorias&_=" + Date.now();
-  document.body.appendChild(s);
+
+  // Carga los datos sin modificar el resto de la página.
+  const scriptDatos = document.createElement("script");
+  scriptDatos.onerror = () => {
+    window.clearTimeout(espera);
+    mostrarError();
+  };
+  scriptDatos.src = URL_APPS_SCRIPT +
+    "?action=mapa&callback=recibirHistorias&_=" + Date.now();
+  document.body.appendChild(scriptDatos);
 })();
 </script>
-
 </main>
 
 <footer>
