@@ -3015,70 +3015,71 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) carg
   }
 
   // Crea una tarjeta para la lista o para el popup del mapa.
-  function ficha(a, alCargarImagen) {
-    const el = document.createElement("article");
-    el.className = "tarjeta";
+function ficha(a, alCargarImagen) {
+  const el = document.createElement("article");
+  el.className = "tarjeta";
 
-    idsDeDrive(a.foto).forEach(idCrudo => {
-      const id = encodeURIComponent(idCrudo);
-      const fuentes = [
-        `https://drive.google.com/thumbnail?id=${id}&sz=w1000`,
-        `https://lh3.googleusercontent.com/d/${id}=w1000`,
-        `https://drive.google.com/uc?export=view&id=${id}`
-      ];
+  // FOTOGRAFÍAS DE GOOGLE DRIVE
+  if (a.foto) {
+    String(a.foto)
+      .split(/[\n,;\s]+/)
+      .map(enlace => enlace.trim())
+      .filter(Boolean)
+      .forEach(enlace => {
+        // Acepta: ?id=XXX, /d/XXX, o directamente el ID suelto
+        const coincidencia =
+          enlace.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
+          enlace.match(/\/d\/([a-zA-Z0-9_-]+)/) ||
+          (/^[a-zA-Z0-9_-]{20,}$/.test(enlace) ? [null, enlace] : null);
+        if (!coincidencia) return;
 
-      let intento = 0;
-      const img = document.createElement("img");
-      img.alt = "Fotografía de la acción solidaria";
-      img.loading = "lazy";
-      img.referrerPolicy = "no-referrer";
-      img.style.cssText = "width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:12px;display:block;";
+        const id = encodeURIComponent(coincidencia[1]);
+        const fuentes = [
+          `https://drive.google.com/thumbnail?id=${id}&sz=w1000`,
+          `https://lh3.googleusercontent.com/d/${id}=w1000`,
+          `https://drive.google.com/uc?export=view&id=${id}`
+        ];
+        let intento = 0;
 
-      img.onload = () => {
-        if (typeof alCargarImagen === "function") alCargarImagen();
-      };
+        const img = document.createElement("img");
+        img.alt = "Fotografía de la acción solidaria";
+        img.referrerPolicy = "no-referrer";
+        img.style.cssText =
+          "width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:12px;display:block;";
 
-      img.onerror = () => {
-        intento += 1;
-        if (intento < fuentes.length) {
-          img.src = fuentes[intento];
-        } else {
-          img.remove();
-        }
-      };
+        img.onload = () => { if (alCargarImagen) alCargarImagen(); };
+        img.onerror = () => {
+          intento++;
+          if (intento < fuentes.length) img.src = fuentes[intento];
+          else img.remove();
+        };
 
-      img.src = fuentes[0];
-      el.appendChild(img);
-    });
-
-    const titulo = document.createElement("h3");
-    titulo.textContent = a.nombre || "Acción solidaria";
-    el.appendChild(titulo);
-
-    if (a.accion) {
-      const accion = document.createElement("p");
-      accion.textContent = a.accion;
-      el.appendChild(accion);
-    }
-
-    const textoLugar = a.ubicacion ||
-      [a.localidad, a.pais].filter(Boolean).join(", ");
-
-    if (textoLugar) {
-      const lugar = document.createElement("p");
-      lugar.textContent = "📍 " + textoLugar;
-      el.appendChild(lugar);
-    }
-
-    if (a.fecha) {
-      const fecha = document.createElement("p");
-      fecha.textContent = "📅 " + a.fecha;
-      el.appendChild(fecha);
-    }
-
-    return el;
+        img.src = fuentes[0];
+        el.appendChild(img);
+      });
   }
 
+  const titulo = document.createElement("h3");
+  titulo.textContent = a.nombre || "Acción solidaria";
+  el.appendChild(titulo);
+
+  const accion = document.createElement("p");
+  accion.textContent = a.accion || "";
+  el.appendChild(accion);
+
+  const lugar = document.createElement("p");
+  lugar.textContent = "📍 " +
+    (a.ubicacion || [a.localidad, a.pais].filter(Boolean).join(", "));
+  el.appendChild(lugar);
+
+  if (a.fecha) {
+    const fecha = document.createElement("p");
+    fecha.textContent = "📅 " + a.fecha;
+    el.appendChild(fecha);
+  }
+
+  return el;
+}
   function mostrarError() {
     estado.textContent = "No se pudieron cargar las historias. Intentá más tarde.";
   }
@@ -3119,13 +3120,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) carg
           { icon: icono }
         ).addTo(mapa);
 
-        marcador.bindPopup(
-          ficha(a, () => {
-            const popup = marcador.getPopup();
-            if (popup && popup.isOpen()) popup.update();
-          }),
-          { minWidth: 240, maxWidth: 300 }
-        );
+    const marcador = L.marker([lat + i * 0.0007, lng + i * 0.0007], { icon: icono }).addTo(mapa);
+marcador.bindPopup(ficha(a, () => marcador.getPopup() && marcador.getPopup().update()), { minWidth: 240 });
       }
     });
 
