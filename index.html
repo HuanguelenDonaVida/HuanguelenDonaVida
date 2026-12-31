@@ -2955,6 +2955,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) carg
       </a>
     </article>
   
+  </div>
+</section>
+
 <!-- UNA VIDA EN ACCIÓN -->
 <section id="historias" class="seccion-historias">
   <span class="subtitulo">Historias que inspiran</span>
@@ -4905,6 +4908,133 @@ mostrarPregunta();
   });
 })();
 </script>
+
+
+
+<!-- Ajustes finales de adaptación: calendario, desbordes y fotografías -->
+<style id="ajustes-responsive-finales">
+  html, body { width: 100%; max-width: 100%; overflow-x: clip; }
+  img, video, iframe, canvas, svg { max-width: 100%; }
+  main, main > section, .seccion-calendario, #historias { min-width: 0; }
+
+  /* El calendario conserva sus siete columnas y los números nunca se parten. */
+  .seccion-calendario { width: 100%; max-width: 1100px; }
+  .calendario-panel { width: 100%; min-width: 0; }
+  .calendario-dias-semana,
+  .calendario-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .calendario-dias-semana > span {
+    min-width: 0;
+    white-space: nowrap;
+    writing-mode: horizontal-tb;
+    word-break: normal;
+    overflow-wrap: normal;
+    text-align: center;
+  }
+  .dia-calendario {
+    min-width: 0;
+    width: 100%;
+    writing-mode: horizontal-tb;
+  }
+  .dia-calendario .numero-dia {
+    display: block;
+    width: auto;
+    min-width: 2ch;
+    white-space: nowrap;
+    word-break: keep-all;
+    overflow-wrap: normal;
+    writing-mode: horizontal-tb;
+    text-align: center;
+  }
+  .cumples-mes li,
+  .cumples-mes li .num {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+    writing-mode: horizontal-tb;
+  }
+  .cumples-mes li { max-width: 100%; }
+
+  /* En Una vida en acción las fotos se muestran enteras, sin recortes. */
+  #historias .historias {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  #historias .historia-tarjeta { min-width: 0; max-width: 100%; }
+  #historias .historia-fotos {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+  #historias .historia-fotos img {
+    display: block;
+    width: 100%;
+    height: 190px;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center;
+    background: #f7f3ef;
+  }
+  #historias .leaflet-popup-content .historia-fotos img {
+    width: 100%;
+    height: auto;
+    max-height: 260px;
+    object-fit: contain;
+  }
+  #historias #mapa-mundial { width: 100%; max-width: 100%; }
+
+  @media (max-width: 1024px) {
+    #historias .historias { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 700px) {
+    .seccion-calendario { padding-left: 12px; padding-right: 12px; }
+    .calendario-panel { padding: 12px; }
+    .calendario-dias-semana, .calendario-grid { gap: 4px; }
+    .calendario-dias-semana { font-size: clamp(.62rem, 2.5vw, .78rem); }
+    .dia-calendario { padding: 8px 1px 5px; }
+    #historias .historias { grid-template-columns: minmax(0, 1fr); }
+    #historias .historia-fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #historias .historia-fotos img { height: clamp(130px, 42vw, 210px); }
+    #historias #mapa-mundial { height: 340px; min-height: 280px; }
+  }
+  @media (max-width: 380px) {
+    .calendario-panel { padding: 8px; }
+    .calendario-dias-semana, .calendario-grid { gap: 3px; }
+    .calendario-dias-semana { font-size: .62rem; }
+    .dia-calendario .numero-dia { font-size: .9rem; }
+    #historias .historia-fotos { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* Correcciones finales */
+  .inicio, .tarjetas > * { min-width: 0; }
+  .inicio h1, main h2, main h3 { overflow-wrap: break-word; }
+  .decoracion-inferior, .galeria-seccion-header { flex-wrap: wrap; }
+  #curiosidades .tarjeta { flex-basis: min(100%, 280px); }
+  #curiosidades .tarjeta[style] { flex-basis: 100%; }
+  body #historias .historias { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); align-items: start; }
+  body #historias .historia-tarjeta { overflow-wrap: break-word; }
+  body #historias .historia-fotos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); align-items: start; }
+  body #historias .historia-fotos img { height: auto; max-height: 360px; object-fit: contain; }
+  body #historias .leaflet-popup-content { max-height: min(300px, 50vh); overflow-y: auto; }
+  body #historias .leaflet-popup-content .historia-fotos { grid-template-columns: 1fr; }
+  body #historias .leaflet-popup-content .historia-fotos img { max-height: 180px; }
+  .galeria-item img { object-fit: contain; }
+  .memo-card { min-width: 0; }
+  .memo-card .memo-front img { height: auto !important; aspect-ratio: 1; object-fit: contain; }
+  @media (max-width: 768px) {
+    nav.menu-principal { max-height: calc(100dvh - 90px); overflow-y: auto; flex-wrap: nowrap; }
+  }
+  @media (max-width: 600px) {
+    .inicio { grid-template-columns: minmax(0, 1fr); }
+    .inicio h1 { font-size: clamp(32px, 11vw, 48px); letter-spacing: -1px; }
+  }
+</style>
 
 </body>
 </html>
