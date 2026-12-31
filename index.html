@@ -3397,7 +3397,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) carg
       "url_imagen", "archivo"
     ]);
 
-    if (!origen) return [];
+    if (!origen) {
+      return Object.entries(item)
+        .filter(([clave]) => /foto|imagen|photo|image/.test(normalizarClave(clave)))
+        .flatMap(([, v]) => (Array.isArray(v) ? v : [v]).flatMap(separarFoto));
+    }
 
     if (Array.isArray(origen)) {
       return origen.flatMap(separarFoto);
@@ -3424,7 +3428,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) carg
     const img = document.createElement("img");
 
     img.alt = "Fotografía de una acción solidaria";
-    img.loading = "lazy";
+    img.loading = "eager";
     img.referrerPolicy = "no-referrer";
 
     const fuentes = foto.tipo === "drive"
@@ -3448,7 +3452,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) carg
       if (intento < fuentes.length) {
         img.src = fuentes[intento];
       } else {
-        img.remove();
+        const enlace = document.createElement("a");
+        enlace.href = foto.tipo === "drive"
+          ? "https://drive.google.com/file/d/" + encodeURIComponent(foto.id) + "/view"
+          : foto.url;
+        enlace.target = "_blank";
+        enlace.rel = "noopener noreferrer";
+        enlace.textContent = "Ver foto ↗";
+        img.replaceWith(enlace);
       }
     };
 
@@ -5020,7 +5031,7 @@ mostrarPregunta();
   body #historias .historias { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); align-items: start; }
   body #historias .historia-tarjeta { overflow-wrap: break-word; }
   body #historias .historia-fotos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); align-items: start; }
-  body #historias .historia-fotos img { height: auto; max-height: 360px; object-fit: contain; }
+  body #historias .historia-fotos img { height: auto; min-height: 120px; max-height: 360px; object-fit: contain; }
   body #historias .leaflet-popup-content { max-height: min(300px, 50vh); overflow-y: auto; }
   body #historias .leaflet-popup-content .historia-fotos { grid-template-columns: 1fr; }
   body #historias .leaflet-popup-content .historia-fotos img { max-height: 180px; }
