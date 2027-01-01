@@ -3044,6 +3044,34 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) carg
     display: none;
   }
 
+  #historias .historia-foto-enlace {
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f3eee8;
+    color: #8a4a20;
+    text-decoration: none;
+  }
+
+  #historias .historia-foto-enlace img {
+    display: block;
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+  }
+
+  #historias .historia-foto-no-disponible {
+    min-height: 150px;
+    display: grid;
+    place-items: center;
+    padding: 12px;
+    text-align: center;
+    font-weight: 700;
+    border: 1px dashed #d6b58d;
+  }
+
   #historias .historia-fotos img {
     display: block;
     width: 100%;
@@ -3355,26 +3383,53 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) carg
   }
 
   // Procesa enlaces de Google Drive e imágenes externas.
+  // Acepta enlaces compartidos, enlaces de vista/descarga, miniaturas e IDs.
   function separarFoto(valor) {
-    if (!valor) return [];
+    if (valor === null || valor === undefined || valor === "") return [];
 
-    if (typeof valor !== "string") {
-      valor = String(valor);
+    if (Array.isArray(valor)) {
+      return valor.flatMap(separarFoto);
     }
 
-    return valor.split(/[\n\r,;]+/)
+    if (typeof valor === "object") {
+      const posibleUrl = valor.url || valor.href || valor.link || valor.id;
+      return posibleUrl ? separarFoto(posibleUrl) : [];
+    }
+
+    let contenido = String(valor).trim();
+    if (!contenido) return [];
+
+    // También admite una lista JSON guardada como texto.
+    if (contenido.startsWith("[") && contenido.endsWith("]")) {
+      try {
+        const lista = JSON.parse(contenido);
+        if (Array.isArray(lista)) return lista.flatMap(separarFoto);
+      } catch (_) {}
+    }
+
+    return contenido.split(/[\n\r,;]+/)
       .map(parte => parte.trim())
       .filter(Boolean)
       .map(enlace => {
-        const id =
-          enlace.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
-          enlace.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
-          enlace.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        // Primero intenta extraer el ID de cualquier variante habitual de Drive.
+        const patronesDrive = [
+          /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i,
+          /drive\.google\.com\/(?:thumbnail|uc|open)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/i,
+          /drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([a-zA-Z0-9_-]+)/i,
+          /googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/i,
+          /[?&]id=([a-zA-Z0-9_-]{15,})/i
+        ];
 
-        if (id) {
-          return { tipo: "drive", id: id[1] };
+        for (const patron of patronesDrive) {
+          const coincidencia = enlace.match(patron);
+          if (coincidencia) {
+            // Los enlaces a carpetas no son imágenes individuales.
+            if (/\/folders\//i.test(enlace)) return null;
+            return { tipo: "drive", id: coincidencia[1] };
+          }
         }
 
+        // Una celda puede contener directamente el ID del archivo.
         if (/^[a-zA-Z0-9_-]{20,}$/.test(enlace)) {
           return { tipo: "drive", id: enlace };
         }
@@ -3394,78 +3449,66 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) carg
       "photo", "photos", "image", "images",
       "photo link", "photo_link", "photolink",
       "link_foto", "enlace_foto", "url_foto",
-      "url_imagen", "archivo"
+      "url_imagen", "archivo", "adjunto",
+      "evidencia", "evidencias"
     ]);
 
-    if (!origen) {
-      return Object.entries(item)
-        .filter(([clave]) => /foto|imagen|photo|image/.test(normalizarClave(clave)))
-        .flatMap(([, v]) => (Array.isArray(v) ? v : [v]).flatMap(separarFoto));
-    }
+    if (origen) return separarFoto(origen);
 
-    if (Array.isArray(origen)) {
-      return origen.flatMap(separarFoto);
-    }
-
-    const valor = texto(origen);
-
-    if (valor.startsWith("[") && valor.endsWith("]")) {
-      try {
-        const parsed = JSON.parse(valor);
-
-        if (Array.isArray(parsed)) {
-          return parsed.flatMap(separarFoto);
-        }
-      } catch (_) {
-        // Se procesa como enlace normal.
-      }
-    }
-
-    return separarFoto(valor);
+    // Respaldo para encabezados no previstos que incluyan foto/imagen.
+    return Object.entries(item)
+      .filter(([clave]) => /foto|imagen|photo|image|archivo|adjunto|evidencia/.test(normalizarClave(clave)))
+      .flatMap(([, valor]) => separarFoto(valor));
   }
 
   function crearImagen(foto) {
-    const img = document.createElement("img");
+    const contenedor = document.createElement("a");
+    contenedor.className = "historia-foto-enlace";
+    contenedor.target = "_blank";
+    contenedor.rel = "noopener noreferrer";
+    contenedor.title = "Abrir fotografía";
 
+    const img = document.createElement("img");
     img.alt = "Fotografía de una acción solidaria";
-    img.loading = "eager";
+    img.loading = "lazy";
+    img.decoding = "async";
     img.referrerPolicy = "no-referrer";
 
     const fuentes = foto.tipo === "drive"
       ? [
-          "https://drive.google.com/thumbnail?id=" +
-            encodeURIComponent(foto.id) + "&sz=w1200",
-
-          "https://lh3.googleusercontent.com/d/" +
-            encodeURIComponent(foto.id) + "=w1200",
-
-          "https://drive.google.com/uc?export=view&id=" +
-            encodeURIComponent(foto.id)
+          "https://drive.google.com/thumbnail?id=" + encodeURIComponent(foto.id) + "&sz=w1600",
+          "https://lh3.googleusercontent.com/d/" + encodeURIComponent(foto.id) + "=w1600",
+          "https://drive.google.com/uc?export=view&id=" + encodeURIComponent(foto.id)
         ]
       : [foto.url];
 
-    let intento = 0;
+    contenedor.href = foto.tipo === "drive"
+      ? "https://drive.google.com/file/d/" + encodeURIComponent(foto.id) + "/view"
+      : foto.url;
 
+    let intento = 0;
     img.onerror = () => {
-      intento++;
+      intento += 1;
 
       if (intento < fuentes.length) {
         img.src = fuentes[intento];
-      } else {
-        const enlace = document.createElement("a");
-        enlace.href = foto.tipo === "drive"
-          ? "https://drive.google.com/file/d/" + encodeURIComponent(foto.id) + "/view"
-          : foto.url;
-        enlace.target = "_blank";
-        enlace.rel = "noopener noreferrer";
-        enlace.textContent = "Ver foto ↗";
-        img.replaceWith(enlace);
+        return;
       }
+
+      // Si Drive no permite incrustar la imagen, conserva un acceso visible al archivo.
+      contenedor.classList.add("historia-foto-no-disponible");
+      contenedor.removeAttribute("aria-label");
+      img.remove();
+      const aviso = document.createElement("span");
+      aviso.textContent = "Ver foto en Google Drive ↗";
+      contenedor.appendChild(aviso);
     };
 
+    img.onload = () => contenedor.classList.add("historia-foto-cargada");
     img.src = fuentes[0];
+    contenedor.appendChild(img);
 
-    return img;
+    return contenedor;
   }
 
   // Construye cada tarjeta de historia.
